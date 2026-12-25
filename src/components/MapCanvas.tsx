@@ -407,15 +407,15 @@ export function MapCanvas({
 
       {/* Pick-on-map banner */}
       {pickMode && (
-        <div className="pointer-events-none absolute left-1/2 top-3 z-[450] -translate-x-1/2 rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-semibold text-slate-950 shadow-lg shadow-emerald-500/30">
+        <div className="pointer-events-none absolute left-1/2 top-14 z-[450] w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-full bg-emerald-500 px-4 py-1.5 text-center text-xs font-semibold text-slate-950 shadow-lg shadow-emerald-500/30 sm:top-3">
           {t.pickOnMapHint}
         </div>
       )}
 
       {/* Floating Legend */}
       <div
-        className={`absolute bottom-3 left-3 z-[400] flex-col gap-1.5 rounded-xl border border-slate-300/60 bg-white/92 p-2.5 text-[10px] shadow-lg backdrop-blur-md dark:border-slate-700/70 dark:bg-slate-950/88 dark:text-slate-300 ${
-          sidebarOpen ? 'hidden md:flex' : 'hidden sm:flex'
+        className={`absolute bottom-6 left-3 z-[400] flex max-w-[calc(100%-150px)] flex-col gap-1 rounded-xl border border-slate-300/60 bg-white/92 p-2 text-[9px] shadow-lg backdrop-blur-md sm:bottom-3 sm:max-w-none sm:gap-1.5 sm:p-2.5 sm:text-[10px] dark:border-slate-700/70 dark:bg-slate-950/88 dark:text-slate-300 ${
+          sidebarOpen ? 'hidden md:flex' : 'flex'
         }`}
       >
         <div className="font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -435,7 +435,7 @@ export function MapCanvas({
             {lang === 'hi' ? 'हल' : 'Resolved'}
           </span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="hidden items-center gap-3 sm:flex">
           <span className="inline-flex items-center gap-1">
             <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded bg-slate-900 text-[8px] font-bold text-emerald-400 ring-1 ring-emerald-500">
               D

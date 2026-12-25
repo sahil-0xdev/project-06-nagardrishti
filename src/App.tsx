@@ -89,7 +89,9 @@ export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>('map');
   const [lang, setLang] = useState<Language>('en');
   const [darkMode, setDarkMode] = useState(true);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => typeof window === 'undefined' || window.innerWidth >= 768,
+  );
 
   const [grievancesByCity, setGrievancesByCity] =
     useState<Record<CityId, Grievance[]>>(emptyGrievanceMap);
@@ -145,6 +147,14 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
   }, [darkMode]);
+
+  // Adapt sidebar to device class on orientation / window resize
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const handleChange = (e: MediaQueryListEvent) => setSidebarOpen(e.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
 
   // Bootstrap from localStorage or build real SHA-256 seeded state
   useEffect(() => {
@@ -434,7 +444,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex h-full flex-col overflow-hidden bg-slate-50 pb-[calc(60px+env(safe-area-inset-bottom,0px))] text-slate-900 md:pb-0 dark:bg-slate-950 dark:text-slate-100">
       <Header
         cityId={cityId}
         onCityChange={handleCityChange}
@@ -459,14 +469,25 @@ export default function App() {
       <main className="relative flex-1 overflow-hidden">
         {activeView === 'map' && (
           <div className="relative flex h-full w-full">
+            {/* Mobile backdrop behind the slide-over sidebar */}
+            {sidebarOpen && (
+              <button
+                type="button"
+                aria-label="Close sidebar"
+                onClick={() => setSidebarOpen(false)}
+                className="absolute inset-0 z-[490] bg-slate-950/60 backdrop-blur-[2px] md:hidden"
+              />
+            )}
+
             {/* Collapsible Sidebar */}
             <div
-              className={`absolute inset-y-0 left-0 z-[500] w-[86vw] max-w-[330px] shadow-2xl transition-transform duration-200 md:static md:w-[320px] md:shadow-none ${
+              className={`absolute inset-y-0 left-0 z-[500] w-[min(88vw,340px)] shadow-2xl transition-transform duration-200 md:static md:w-[290px] md:shadow-none lg:w-[320px] xl:w-[340px] ${
                 sidebarOpen ? 'translate-x-0' : '-translate-x-full md:hidden'
               }`}
             >
               <OverviewSidebar
                 lang={lang}
+                onClose={() => setSidebarOpen(false)}
                 grievances={cityGrievances}
                 filteredGrievances={filteredGrievances}
                 hotspots={hotspots}
@@ -501,7 +522,7 @@ export default function App() {
                 type="button"
                 onClick={() => setSidebarOpen((p) => !p)}
                 aria-label="Toggle sidebar"
-                className="absolute left-3 top-3 z-[420] flex h-9 w-9 items-center justify-center rounded-xl border border-slate-300 bg-white/92 text-slate-800 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/92 dark:text-slate-100"
+                className="absolute left-3 top-3 z-[460] flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-white/92 text-slate-800 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/92 dark:text-slate-100 md:h-9 md:w-9"
               >
                 {sidebarOpen ? (
                   <PanelLeftClose className="h-4 w-4" />
@@ -535,7 +556,7 @@ export default function App() {
         )}
 
         {activeView === 'routing' && (
-          <div className="h-full overflow-y-auto">
+          <div className="h-full overflow-y-auto overscroll-contain pb-safe">
             <RoutingView
               lang={lang}
               optimization={optimization}
@@ -553,7 +574,7 @@ export default function App() {
         )}
 
         {activeView === 'analytics' && (
-          <div className="h-full overflow-y-auto">
+          <div className="h-full overflow-y-auto overscroll-contain pb-safe">
             <AnalyticsView
               city={city}
               lang={lang}
@@ -565,7 +586,7 @@ export default function App() {
         )}
 
         {activeView === 'ledger' && (
-          <div className="h-full overflow-y-auto">
+          <div className="h-full overflow-y-auto overscroll-contain pb-safe">
             <AuditLedgerView
               lang={lang}
               ledger={ledger}
@@ -608,7 +629,7 @@ export default function App() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-4 left-1/2 z-[1200] -translate-x-1/2 rounded-full border border-emerald-500/40 bg-slate-900/95 px-4 py-2 text-xs font-semibold text-emerald-300 shadow-xl backdrop-blur-md">
+        <div className="bottom-safe fixed left-1/2 z-[1200] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 truncate rounded-full border border-emerald-500/40 bg-slate-900/95 px-4 py-2 text-center text-xs font-semibold text-emerald-300 shadow-xl backdrop-blur-md">
           {toast}
         </div>
       )}

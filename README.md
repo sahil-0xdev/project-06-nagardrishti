@@ -99,6 +99,13 @@ npm run preview
 
 ---
 
+## Responsive UI (Android · Tablet · Desktop)
+
+- **Phone (< 768px):** single-row compact top bar, thumb-friendly bottom tab bar with safe-area padding, map-first view with a slide-over filter sidebar and backdrop, and sticky action buttons in the reporting modal.
+- **Tablet (768–1279px):** static collapsible sidebar alongside the map, two-column analytics and routing grids, and top navigation.
+- **Desktop (≥ 1280px):** full command-center layout with expanded sidebar and up to six benchmark KPI columns.
+- Uses dynamic viewport height (`100dvh`), coarse-pointer touch targets, and adaptive Leaflet popups/controls.
+
 ## Deploying Live via GitHub Pages
 
 This project uses `base: './'` in `vite.config.ts` and ships with [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):

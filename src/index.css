@@ -11,8 +11,62 @@
     font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
   }
 
+  html {
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Dynamic viewport keeps the app clear of Android's collapsing address bar */
+  #root {
+    height: 100dvh;
+  }
+
+  @supports not (height: 100dvh) {
+    #root {
+      height: 100vh;
+    }
+  }
+
+  button,
+  select,
+  input,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
   .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+/* Safe-area helpers for notches and Android gesture navigation */
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+.bottom-safe {
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
+/* Hide scrollbars on horizontally scrollable navigation strips */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Comfortable touch targets on phones and tablets */
+@media (pointer: coarse) {
+  button,
+  select,
+  [role='button'] {
+    min-height: 36px;
   }
 }
 
@@ -60,7 +114,8 @@
 
 .leaflet-popup-content {
   margin: 0 !important;
-  min-width: 220px;
+  min-width: 0;
+  width: min(240px, calc(100vw - 48px)) !important;
 }
 
 .leaflet-control-attribution {
@@ -68,6 +123,18 @@
   background: rgba(15, 23, 42, 0.72) !important;
   color: #cbd5e1 !important;
   backdrop-filter: blur(6px);
+}
+
+@media (max-width: 640px) {
+  .leaflet-control-attribution {
+    font-size: 8px !important;
+    padding: 0 3px !important;
+  }
+  .leaflet-control-zoom a {
+    width: 32px !important;
+    height: 32px !important;
+    line-height: 32px !important;
+  }
 }
 .leaflet-control-attribution a {
   color: #34d399 !important;
@@ -107,4 +174,13 @@
 
 .pick-cursor .leaflet-container {
   cursor: crosshair !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nd-pulse {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
 }

@@ -43,7 +43,7 @@ export function RoutingView({
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 lg:p-6">
       {/* Header Banner */}
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900/70">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900/70">
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-500/30 dark:text-emerald-300">
             <Cpu className="h-3.5 w-3.5" />
@@ -97,7 +97,7 @@ export function RoutingView({
       </div>
 
       {/* Benchmark KPIs */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
           <div className="text-[11px] text-slate-500 dark:text-slate-400">{t.baselineDist}</div>
           <div className="mt-1 text-lg font-bold text-slate-700 line-through decoration-rose-400 dark:text-slate-300">
@@ -148,7 +148,7 @@ export function RoutingView({
       </div>
 
       {/* Per-Truck Route Cards */}
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {optimization.routes.map((r) => (
           <div
             key={r.truck.id}

@@ -90,21 +90,21 @@ export function AnalyticsView({
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 lg:p-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900/70">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900/70">
         <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t.analyticsTitle}</h2>
         <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
           {city.name} ({city.division}) — {city.populationLakhs}L citizens · {t.analyticsSubtitle}
         </p>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         {/* Category Pie */}
         <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/70">
           <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">
             {t.byCategory}
           </h3>
-          <div className="h-64 min-w-0">
-            <ResponsiveContainer width="100%" height={256}>
+          <div className="h-56 min-w-0 sm:h-64">
+            <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={categoryData}
@@ -131,8 +131,8 @@ export function AnalyticsView({
         {/* Ward Breakdown */}
         <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/70">
           <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">{t.byWard}</h3>
-          <div className="h-64 min-w-0">
-            <ResponsiveContainer width="100%" height={256}>
+          <div className="h-56 min-w-0 sm:h-64">
+            <ResponsiveContainer width="100%" height="100%">
               <BarChart data={wardData}>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
                 <XAxis dataKey="ward" tick={{ fill: axisColor, fontSize: 10 }} />
@@ -151,8 +151,8 @@ export function AnalyticsView({
           <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">
             {t.routeComparison}
           </h3>
-          <div className="h-64 min-w-0">
-            <ResponsiveContainer width="100%" height={256}>
+          <div className="h-56 min-w-0 sm:h-64">
+            <ResponsiveContainer width="100%" height="100%">
               <BarChart data={routeChartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
                 <XAxis dataKey="truck" tick={{ fill: axisColor, fontSize: 11 }} />
@@ -175,8 +175,8 @@ export function AnalyticsView({
         {/* 7-day SLA Trend */}
         <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/70">
           <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">{t.slaTrend}</h3>
-          <div className="h-64 min-w-0">
-            <ResponsiveContainer width="100%" height={256}>
+          <div className="h-56 min-w-0 sm:h-64">
+            <ResponsiveContainer width="100%" height="100%">
               <LineChart data={slaTrendData}>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
                 <XAxis dataKey="day" tick={{ fill: axisColor, fontSize: 11 }} />
