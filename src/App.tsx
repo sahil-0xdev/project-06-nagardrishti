@@ -1,0 +1,617 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import {
+  appendAuditBlock,
+  createGenesisBlock,
+  sha256Hex,
+  verifyAuditChain,
+} from './algorithms/auditLedger';
+import { detectHotspotClusters } from './algorithms/clustering';
+import { haversineMeters } from './algorithms/geo';
+import { optimizeCityWasteRoutes } from './algorithms/vrpSolver';
+import { AnalyticsView } from './components/AnalyticsView';
+import { AuditLedgerView } from './components/AuditLedgerView';
+import { Header } from './components/Header';
+import { MapCanvas } from './components/MapCanvas';
+import { OverviewSidebar, type MapLayerVisibility } from './components/OverviewSidebar';
+import { ReportModal } from './components/ReportModal';
+import { RoutingView } from './components/RoutingView';
+import { SettingsModal } from './components/SettingsModal';
+import { CITY_ORDER, UP_CITIES } from './data/upCities';
+import { translations } from './i18n/translations';
+import {
+  clearAllStoredData,
+  downloadCsv,
+  downloadJson,
+  loadStoredGrievances,
+  loadStoredLedger,
+  saveStoredGrievances,
+  saveStoredLedger,
+} from './services/storage';
+import type {
+  ActiveView,
+  AuditBlock,
+  AuditVerificationResult,
+  CityId,
+  Grievance,
+  GrievanceCategory,
+  GrievanceStatus,
+  HotspotCluster,
+  Language,
+  LatLng,
+  SimulationState,
+  TriageResult,
+} from './types/civic';
+
+async function buildSeededState(): Promise<{
+  grievancesByCity: Record<CityId, Grievance[]>;
+  ledger: AuditBlock[];
+}> {
+  let ledger: AuditBlock[] = [await createGenesisBlock('lucknow')];
+  const grievancesByCity = {} as Record<CityId, Grievance[]>;
+
+  for (const cityId of CITY_ORDER) {
+    const city = UP_CITIES[cityId];
+    const seededList: Grievance[] = [];
+    for (const raw of city.initialGrievances) {
+      const digest = await sha256Hex(`${raw.ticketCode}|${raw.title}|${raw.createdAt}`);
+      seededList.push({ ...raw, auditHash: digest });
+    }
+    grievancesByCity[cityId] = seededList;
+
+    // Seed concise cryptographic anchor blocks for the top 2 reports per city
+    for (const g of seededList.slice(0, 2)) {
+      ledger = await appendAuditBlock(ledger, {
+        action: 'GRIEVANCE_CREATED',
+        cityId,
+        entityId: g.ticketCode,
+        summary: `[${city.name}] ${g.title} (P${g.severity})`,
+        payload: { category: g.category, severity: g.severity, coords: g.coords },
+        timestamp: g.createdAt,
+      });
+    }
+  }
+
+  return { grievancesByCity, ledger };
+}
+
+function emptyGrievanceMap(): Record<CityId, Grievance[]> {
+  return {
+    lucknow: [],
+    varanasi: [],
+    kanpur: [],
+    prayagraj: [],
+  };
+}
+
+export default function App() {
+  const [cityId, setCityId] = useState<CityId>('lucknow');
+  const [activeView, setActiveView] = useState<ActiveView>('map');
+  const [lang, setLang] = useState<Language>('en');
+  const [darkMode, setDarkMode] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  const [grievancesByCity, setGrievancesByCity] =
+    useState<Record<CityId, Grievance[]>>(emptyGrievanceMap);
+  const [ledger, setLedger] = useState<AuditBlock[]>([]);
+  const [originalLedgerBackup, setOriginalLedgerBackup] = useState<AuditBlock[] | null>(null);
+  const [verification, setVerification] = useState<AuditVerificationResult>({
+    valid: true,
+    checkedCount: 0,
+    firstInvalidIndex: null,
+    invalidIndices: [],
+  });
+
+  const [categoryFilter, setCategoryFilter] = useState<GrievanceCategory | 'all'>('all');
+  const [statusFilter, setStatusFilter] = useState<GrievanceStatus | 'all'>('all');
+  const [minSeverity, setMinSeverity] = useState<number>(1);
+  const [binThreshold, setBinThreshold] = useState<number>(55);
+  const [reoptNonce, setReoptNonce] = useState(0);
+
+  const [layers, setLayers] = useState<MapLayerVisibility>({
+    hotspots: true,
+    grievances: true,
+    bins: true,
+    routes: true,
+    drone: true,
+  });
+
+  const [sim, setSim] = useState<SimulationState>({
+    running: true,
+    progress: 0.14,
+    speedMultiplier: 1,
+  });
+
+  const [reportOpen, setReportOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [pickMode, setPickMode] = useState(false);
+  const [pickedCoords, setPickedCoords] = useState<LatLng | null>(null);
+  const [focusTarget, setFocusTarget] = useState<{
+    coords: LatLng;
+    zoom?: number;
+    key: number;
+  } | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const initializedRef = useRef(false);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 3200);
+  }, []);
+
+  // Sync dark mode class on <html>
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+  }, [darkMode]);
+
+  // Bootstrap from localStorage or build real SHA-256 seeded state
+  useEffect(() => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+
+    const storedG = loadStoredGrievances();
+    const storedL = loadStoredLedger();
+
+    if (storedG && storedL && storedL.length > 0) {
+      setGrievancesByCity(storedG);
+      setLedger(storedL);
+      verifyAuditChain(storedL).then(setVerification);
+    } else {
+      buildSeededState().then(async ({ grievancesByCity: seededG, ledger: seededL }) => {
+        setGrievancesByCity(seededG);
+        setLedger(seededL);
+        saveStoredGrievances(seededG);
+        saveStoredLedger(seededL);
+        setVerification(await verifyAuditChain(seededL));
+      });
+    }
+  }, []);
+
+  // Re-verify audit ledger whenever it updates
+  useEffect(() => {
+    if (ledger.length === 0) return;
+    verifyAuditChain(ledger).then(setVerification);
+  }, [ledger]);
+
+  // Smooth fleet & drone simulation tick
+  useEffect(() => {
+    if (!sim.running) return;
+    const timer = window.setInterval(() => {
+      setSim((prev) => ({
+        ...prev,
+        progress: (prev.progress + 0.0042 * prev.speedMultiplier) % 1,
+      }));
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [sim.running, sim.speedMultiplier]);
+
+  const city = UP_CITIES[cityId];
+  const cityGrievances = grievancesByCity[cityId] ?? [];
+
+  const filteredGrievances = useMemo(() => {
+    return cityGrievances.filter((g) => {
+      if (categoryFilter !== 'all' && g.category !== categoryFilter) return false;
+      if (statusFilter !== 'all' && g.status !== statusFilter) return false;
+      if (g.severity < minSeverity) return false;
+      return true;
+    });
+  }, [cityGrievances, categoryFilter, statusFilter, minSeverity]);
+
+  const hotspots = useMemo(
+    () => detectHotspotClusters(filteredGrievances, city.wards),
+    [filteredGrievances, city.wards],
+  );
+
+  const allCityHotspots = useMemo(
+    () => detectHotspotClusters(cityGrievances, city.wards),
+    [cityGrievances, city.wards],
+  );
+
+  const optimization = useMemo(
+    () => optimizeCityWasteRoutes(city, city.bins, allCityHotspots, binThreshold),
+    [city, allCityHotspots, binThreshold, reoptNonce],
+  );
+
+  const t = translations[lang];
+
+  const handleToggleLayer = (layer: keyof MapLayerVisibility) => {
+    setLayers((prev) => ({ ...prev, [layer]: !prev[layer] }));
+  };
+
+  const handleCityChange = (nextCity: CityId) => {
+    setCityId(nextCity);
+    setPickedCoords(null);
+    setPickMode(false);
+    setCategoryFilter('all');
+    setStatusFilter('all');
+    setMinSeverity(1);
+  };
+
+  const findNearestWardId = (coords: LatLng): string => {
+    let best = city.wards[0].id;
+    let bestDist = Number.POSITIVE_INFINITY;
+    for (const w of city.wards) {
+      const d = haversineMeters(coords, w.center);
+      if (d < bestDist) {
+        bestDist = d;
+        best = w.id;
+      }
+    }
+    return best;
+  };
+
+  const handleSubmitGrievance = async (payload: {
+    title: string;
+    description: string;
+    locationHint: string;
+    reporterName: string;
+    coords: LatLng;
+    photoDataUrl?: string;
+    triage: TriageResult;
+    channel: Grievance['reporterChannel'];
+  }): Promise<Grievance> => {
+    const seq = 1100 + cityGrievances.length + Math.floor(Math.random() * 80);
+    const ticketCode = `ND-${cityId.slice(0, 3).toUpperCase()}-${seq}`;
+    const createdAt = new Date().toISOString();
+
+    const activeChain = originalLedgerBackup ?? ledger;
+    const nextLedger = await appendAuditBlock(activeChain, {
+      action: 'GRIEVANCE_CREATED',
+      cityId,
+      entityId: ticketCode,
+      summary: `[${city.name}] ${payload.title} (${payload.triage.category}, P${payload.triage.severity})`,
+      payload: {
+        category: payload.triage.category,
+        severity: payload.triage.severity,
+        coords: payload.coords,
+        aiSource: payload.triage.source,
+      },
+      timestamp: createdAt,
+    });
+
+    const newBlock = nextLedger[nextLedger.length - 1];
+    const newGrievance: Grievance = {
+      id: `grv-${Date.now()}`,
+      ticketCode,
+      cityId,
+      wardId: findNearestWardId(payload.coords),
+      category: payload.triage.category,
+      title: payload.title,
+      description: payload.description,
+      coords: payload.coords,
+      locationHint: payload.locationHint,
+      severity: payload.triage.severity,
+      status: 'open',
+      createdAt,
+      slaHours: payload.triage.slaHours,
+      reporterName: payload.reporterName,
+      reporterChannel: payload.channel,
+      upvotes: 1,
+      photoDataUrl: payload.photoDataUrl,
+      aiSummary: payload.triage.summary,
+      aiConfidence: payload.triage.confidence,
+      aiSource: payload.triage.source,
+      auditHash: newBlock.hash,
+    };
+
+    const updatedMap = {
+      ...grievancesByCity,
+      [cityId]: [newGrievance, ...cityGrievances],
+    };
+    setGrievancesByCity(updatedMap);
+    saveStoredGrievances(updatedMap);
+    setLedger(nextLedger);
+    setOriginalLedgerBackup(null);
+    saveStoredLedger(nextLedger);
+    setPickMode(false);
+    setFocusTarget({ coords: newGrievance.coords, zoom: 15, key: Date.now() });
+    showToast(t.submitSuccess);
+    return newGrievance;
+  };
+
+  const handleUpvoteGrievance = (id: string) => {
+    const updated = {
+      ...grievancesByCity,
+      [cityId]: cityGrievances.map((g) => (g.id === id ? { ...g, upvotes: g.upvotes + 1 } : g)),
+    };
+    setGrievancesByCity(updated);
+    saveStoredGrievances(updated);
+    showToast(`Ticket upvoted (+1 civic priority weight).`);
+  };
+
+  const handleResolveGrievance = async (id: string) => {
+    const target = cityGrievances.find((g) => g.id === id);
+    if (!target) return;
+
+    const updated = {
+      ...grievancesByCity,
+      [cityId]: cityGrievances.map((g) => (g.id === id ? { ...g, status: 'resolved' as const } : g)),
+    };
+    setGrievancesByCity(updated);
+    saveStoredGrievances(updated);
+
+    const activeChain = originalLedgerBackup ?? ledger;
+    const nextLedger = await appendAuditBlock(activeChain, {
+      action: 'STATUS_RESOLVED',
+      cityId,
+      entityId: target.ticketCode,
+      summary: `[${city.name}] Marked resolved: ${target.title}`,
+      payload: { previousStatus: target.status, ticketCode: target.ticketCode },
+    });
+    setLedger(nextLedger);
+    setOriginalLedgerBackup(null);
+    saveStoredLedger(nextLedger);
+    showToast(`${target.ticketCode} marked resolved & sealed in ledger.`);
+  };
+
+  const handleDispatchFleet = async () => {
+    const activeChain = originalLedgerBackup ?? ledger;
+    const nextLedger = await appendAuditBlock(activeChain, {
+      action: 'ROUTE_DISPATCHED',
+      cityId,
+      entityId: `DISP-${cityId.slice(0, 3).toUpperCase()}-${Date.now().toString().slice(-4)}`,
+      summary: `[${city.name}] Dispatched ${optimization.routes.length} trucks (${optimization.servicedStops} stops, saved ${optimization.totalSavedKm} km / ${optimization.totalCo2SavedKg} kg CO₂)`,
+      payload: {
+        optimizedKm: optimization.totalOptimizedKm,
+        baselineKm: optimization.totalBaselineKm,
+        twoOptSwaps: optimization.twoOptSwaps,
+      },
+    });
+    setLedger(nextLedger);
+    setOriginalLedgerBackup(null);
+    saveStoredLedger(nextLedger);
+    setSim((prev) => ({ ...prev, running: true, progress: 0 }));
+    showToast(t.dispatchedToast);
+  };
+
+  const handleSimulateTamper = () => {
+    if (ledger.length < 2) return;
+    setOriginalLedgerBackup(ledger);
+    const targetIdx = Math.min(2, ledger.length - 1);
+    const corrupted = ledger.map((b, i) =>
+      i === targetIdx
+        ? { ...b, summary: `${b.summary} [UNAUTHORIZED EDIT: severity reduced to P1]` }
+        : b,
+    );
+    setLedger(corrupted);
+    showToast(`Block #${targetIdx} altered! Watch SHA-256 verification flag the breach.`);
+  };
+
+  const handleRestoreTamper = () => {
+    if (!originalLedgerBackup) return;
+    setLedger(originalLedgerBackup);
+    setOriginalLedgerBackup(null);
+    showToast('Original verified SHA-256 chain restored.');
+  };
+
+  const handleVerifyChain = async () => {
+    const result = await verifyAuditChain(ledger);
+    setVerification(result);
+    showToast(result.valid ? t.chainValid : t.chainTampered);
+  };
+
+  const handleExportJson = () => {
+    downloadJson(`nagardrishti-${cityId}-export.json`, {
+      exportedAt: new Date().toISOString(),
+      city: city.name,
+      grievances: cityGrievances,
+      hotspots: allCityHotspots,
+      optimization,
+      auditLedger: ledger,
+    });
+  };
+
+  const handleExportCsv = () => {
+    downloadCsv(
+      `nagardrishti-${cityId}-grievances.csv`,
+      cityGrievances.map((g) => ({
+        ticketCode: g.ticketCode,
+        category: g.category,
+        severity: g.severity,
+        status: g.status,
+        title: g.title,
+        locationHint: g.locationHint,
+        lat: g.coords.lat,
+        lng: g.coords.lng,
+        upvotes: g.upvotes,
+        slaHours: g.slaHours,
+        auditHash: g.auditHash,
+      })),
+    );
+  };
+
+  const handleResetDemo = async () => {
+    clearAllStoredData();
+    const { grievancesByCity: seededG, ledger: seededL } = await buildSeededState();
+    setGrievancesByCity(seededG);
+    setLedger(seededL);
+    setOriginalLedgerBackup(null);
+    saveStoredGrievances(seededG);
+    saveStoredLedger(seededL);
+    showToast('Demo dataset reset cleanly.');
+  };
+
+  return (
+    <div className="flex h-screen flex-col overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <Header
+        cityId={cityId}
+        onCityChange={handleCityChange}
+        activeView={activeView}
+        onViewChange={(v) => {
+          setActiveView(v);
+          if (v !== 'map') setPickMode(false);
+        }}
+        lang={lang}
+        onToggleLang={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
+        darkMode={darkMode}
+        onToggleTheme={() => setDarkMode((prev) => !prev)}
+        onOpenReport={() => {
+          setReportOpen(true);
+          setPickMode(false);
+        }}
+        onOpenSettings={() => setSettingsOpen(true)}
+        ledgerValid={verification.valid}
+      />
+
+      {/* Main Content */}
+      <main className="relative flex-1 overflow-hidden">
+        {activeView === 'map' && (
+          <div className="relative flex h-full w-full">
+            {/* Collapsible Sidebar */}
+            <div
+              className={`absolute inset-y-0 left-0 z-[500] w-[86vw] max-w-[330px] shadow-2xl transition-transform duration-200 md:static md:w-[320px] md:shadow-none ${
+                sidebarOpen ? 'translate-x-0' : '-translate-x-full md:hidden'
+              }`}
+            >
+              <OverviewSidebar
+                lang={lang}
+                grievances={cityGrievances}
+                filteredGrievances={filteredGrievances}
+                hotspots={hotspots}
+                optimization={optimization}
+                categoryFilter={categoryFilter}
+                onCategoryFilter={setCategoryFilter}
+                statusFilter={statusFilter}
+                onStatusFilter={setStatusFilter}
+                minSeverity={minSeverity}
+                onMinSeverity={setMinSeverity}
+                layers={layers}
+                onToggleLayer={handleToggleLayer}
+                sim={sim}
+                onToggleSim={() => setSim((prev) => ({ ...prev, running: !prev.running }))}
+                onResetSim={() => setSim((prev) => ({ ...prev, progress: 0, running: false }))}
+                onFocusHotspot={(hs: HotspotCluster) => {
+                  setFocusTarget({ coords: hs.centroid, zoom: 15, key: Date.now() });
+                  if (window.innerWidth < 1024) setSidebarOpen(false);
+                }}
+                onFocusGrievance={(g: Grievance) => {
+                  setFocusTarget({ coords: g.coords, zoom: 16, key: Date.now() });
+                  if (window.innerWidth < 1024) setSidebarOpen(false);
+                }}
+                onResolveGrievance={handleResolveGrievance}
+                onUpvoteGrievance={handleUpvoteGrievance}
+              />
+            </div>
+
+            <div className="relative h-full min-w-0 flex-1">
+              {/* Sidebar Toggle Button anchored inside map viewport */}
+              <button
+                type="button"
+                onClick={() => setSidebarOpen((p) => !p)}
+                aria-label="Toggle sidebar"
+                className="absolute left-3 top-3 z-[420] flex h-9 w-9 items-center justify-center rounded-xl border border-slate-300 bg-white/92 text-slate-800 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/92 dark:text-slate-100"
+              >
+                {sidebarOpen ? (
+                  <PanelLeftClose className="h-4 w-4" />
+                ) : (
+                  <PanelLeftOpen className="h-4 w-4" />
+                )}
+              </button>
+
+              <MapCanvas
+                city={city}
+                darkMode={darkMode}
+                lang={lang}
+                grievances={filteredGrievances}
+                bins={city.bins}
+                hotspots={hotspots}
+                optimization={optimization}
+                layers={layers}
+                sim={sim}
+                focusTarget={focusTarget}
+                pickMode={pickMode}
+                pickedCoords={pickedCoords}
+                sidebarOpen={sidebarOpen}
+                onMapPick={(coords) => {
+                  setPickedCoords(coords);
+                  setPickMode(false);
+                  setReportOpen(true);
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        {activeView === 'routing' && (
+          <div className="h-full overflow-y-auto">
+            <RoutingView
+              lang={lang}
+              optimization={optimization}
+              sim={sim}
+              onToggleSim={() => setSim((prev) => ({ ...prev, running: !prev.running }))}
+              onReoptimize={() => {
+                setReoptNonce((n) => n + 1);
+                showToast(`2-opt re-solved in ${optimization.solverRuntimeMs}ms.`);
+              }}
+              onDispatchFleet={handleDispatchFleet}
+              binThreshold={binThreshold}
+              onBinThresholdChange={setBinThreshold}
+            />
+          </div>
+        )}
+
+        {activeView === 'analytics' && (
+          <div className="h-full overflow-y-auto">
+            <AnalyticsView
+              city={city}
+              lang={lang}
+              darkMode={darkMode}
+              grievances={cityGrievances}
+              optimization={optimization}
+            />
+          </div>
+        )}
+
+        {activeView === 'ledger' && (
+          <div className="h-full overflow-y-auto">
+            <AuditLedgerView
+              lang={lang}
+              ledger={ledger}
+              verification={verification}
+              tamperedActive={originalLedgerBackup !== null}
+              onVerify={handleVerifyChain}
+              onSimulateTamper={handleSimulateTamper}
+              onRestoreTamper={handleRestoreTamper}
+            />
+          </div>
+        )}
+      </main>
+
+      {/* Modals */}
+      <ReportModal
+        open={reportOpen}
+        city={city}
+        lang={lang}
+        grievances={cityGrievances}
+        pickedCoords={pickedCoords}
+        onStartPickOnMap={() => {
+          setReportOpen(false);
+          setActiveView('map');
+          setPickMode(true);
+          showToast(t.pickOnMapHint);
+        }}
+        onClose={() => setReportOpen(false)}
+        onUpvoteDuplicate={handleUpvoteGrievance}
+        onSubmitGrievance={handleSubmitGrievance}
+      />
+
+      <SettingsModal
+        open={settingsOpen}
+        lang={lang}
+        onClose={() => setSettingsOpen(false)}
+        onExportJson={handleExportJson}
+        onExportCsv={handleExportCsv}
+        onResetDemo={handleResetDemo}
+      />
+
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-4 left-1/2 z-[1200] -translate-x-1/2 rounded-full border border-emerald-500/40 bg-slate-900/95 px-4 py-2 text-xs font-semibold text-emerald-300 shadow-xl backdrop-blur-md">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}

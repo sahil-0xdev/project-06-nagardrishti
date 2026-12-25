@@ -1,0 +1,30 @@
+{
+  "name": "nagardrishti",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Spatial Web & Smart Civic Infrastructure OS for Uttar Pradesh Tier-2/Tier-3 Cities — Real-time GIS grievance clustering, 2-opt waste route optimization, vernacular AI triage, and SHA-256 tamper-evident civic audit ledger.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/leaflet": "^1.9.23",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
