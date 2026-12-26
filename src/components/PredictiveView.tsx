@@ -7,6 +7,7 @@ interface PredictiveViewProps {
   forecast: CityRiskForecast;
   onFocusZone: (z: PredictiveRiskZone) => void;
   onPreDeploy: (z: PredictiveRiskZone) => void;
+  onPreDeployAll: () => void;
 }
 
 const RISK_COLORS: Record<string, string> = {
@@ -16,7 +17,7 @@ const RISK_COLORS: Record<string, string> = {
   critical: '#ef4444',
 };
 
-export function PredictiveView({ lang, forecast, onFocusZone, onPreDeploy }: PredictiveViewProps) {
+export function PredictiveView({ lang, forecast, onFocusZone, onPreDeploy, onPreDeployAll }: PredictiveViewProps) {
   const t = translations[lang];
   const overallColor = RISK_COLORS[forecast.overallRisk];
   const riskLabel = (lvl: string) =>
@@ -34,12 +35,15 @@ export function PredictiveView({ lang, forecast, onFocusZone, onPreDeploy }: Pre
             <h2 className="mt-2 text-xl font-bold text-slate-900 dark:text-white">{t.predictiveTitle}</h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{t.predictiveSubtitle}</p>
           </div>
-          <div className="flex items-center gap-2 rounded-xl border px-3 py-2" style={{ borderColor: overallColor + '66', backgroundColor: overallColor + '12' }}>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={onPreDeployAll} className="rounded bg-[#0b3c6d] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0a4f8f]">Pre-deploy all high risk</button>
+            <div className="flex items-center gap-2 rounded-xl border px-3 py-2" style={{ borderColor: overallColor + '66', backgroundColor: overallColor + '12' }}>
             <Shield className="h-5 w-5" style={{ color: overallColor }} />
             <div>
               <div className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">{t.overallRisk}</div>
               <div className="text-sm font-bold" style={{ color: overallColor }}>{riskLabel(forecast.overallRisk)}</div>
             </div>
+          </div>
           </div>
         </div>
 

@@ -697,6 +697,11 @@ export default function App() {
                 setFocusTarget({ coords: z.centroid, zoom: 14, key: Date.now() });
               }}
               onPreDeploy={handlePreDeploy}
+              onPreDeployAll={async () => {
+                const high = riskForecast.zones.filter(z => z.riskLevel === 'high' || z.riskLevel === 'critical');
+                if (high.length === 0) { showToast('No high/critical risk zones right now.'); return; }
+                for (const z of high) { await handlePreDeploy(z); }
+              }}
             />
           </div>
         )}
