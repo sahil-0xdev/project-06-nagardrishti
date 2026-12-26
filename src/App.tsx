@@ -13,6 +13,7 @@ import { verifyProofOfFix } from './algorithms/proofOfFix';
 import { optimizeCityWasteRoutes } from './algorithms/vrpSolver';
 import { AnalyticsView } from './components/AnalyticsView';
 import { HomeView } from './components/HomeView';
+import { WardIntelPanel } from './components/WardIntelPanel';
 import { AuditLedgerView } from './components/AuditLedgerView';
 import { Header } from './components/Header';
 import { MapCanvas } from './components/MapCanvas';
@@ -134,6 +135,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pickMode, setPickMode] = useState(false);
   const [pickedCoords, setPickedCoords] = useState<LatLng | null>(null);
+  const [selectedWardId, setSelectedWardId] = useState<string>(UP_CITIES['lucknow'].wards[0].id);
   const [focusTarget, setFocusTarget] = useState<{
     coords: LatLng;
     zoom?: number;
@@ -245,6 +247,7 @@ export default function App() {
 
   const handleCityChange = (nextCity: CityId) => {
     setCityId(nextCity);
+    setSelectedWardId(UP_CITIES[nextCity].wards[0].id);
     setPickedCoords(null);
     setPickMode(false);
     setCategoryFilter('all');
@@ -578,7 +581,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-slate-50 pb-[calc(60px+env(safe-area-inset-bottom,0px))] text-slate-900 md:pb-0 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex h-full flex-col overflow-hidden bg-[#F5F7FA] pb-[calc(64px+env(safe-area-inset-bottom,0px))] text-[#202938] md:pb-0">
       <Header
         cityId={cityId}
         onCityChange={handleCityChange}
@@ -661,43 +664,71 @@ export default function App() {
               />
             </div>
 
-            <div className="relative h-full min-w-0 flex-1">
-              {/* Sidebar Toggle Button anchored inside map viewport */}
-              <button
-                type="button"
-                onClick={() => setSidebarOpen((p) => !p)}
-                aria-label="Toggle sidebar"
-                className="absolute left-3 top-3 z-[460] flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-white/92 text-slate-800 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/92 dark:text-slate-100 md:h-9 md:w-9"
-              >
-                {sidebarOpen ? (
-                  <PanelLeftClose className="h-4 w-4" />
-                ) : (
-                  <PanelLeftOpen className="h-4 w-4" />
-                )}
-              </button>
+            <div className="relative flex h-full min-w-0 flex-1 flex-col">
+              {/* GIS stats bar */}
+              <div className="hidden border-b border-[#E4E8ED] bg-white px-4 py-2 lg:flex items-center gap-4 text-xs">
+                <div className="flex items-center gap-2 pr-4 border-r border-[#E4E8ED]">
+                  <span className="font-semibold text-[#202938]">{city.name}</span>
+                  <span className="rounded bg-[#EAF4FF] px-2 py-0.5 font-medium text-[#0755B5]">{lang==='hi'?'GIS ऑपरेशन':'GIS Operations'}</span>
+                </div>
+                <div><span className="text-[#737D89]">{lang==='hi'?'कुल अनुरोध':'Requests logged'}</span> <span className="ml-1 font-bold text-[#202938]">{cityGrievances.length}</span></div>
+                <div><span className="text-[#737D89]">{lang==='hi'?'खुला बैकलॉग':'Open backlog'}</span> <span className="ml-1 font-bold text-[#DC5555]">{cityGrievances.filter(g=>g.status!=='resolved').length}</span></div>
+                <div><span className="text-[#737D89]">{lang==='hi'?'औसत प्रतिक्रिया':'Avg response'}</span> <span className="ml-1 font-bold text-[#202938]">{(cityGrievances.reduce((a,g)=>a+Math.min(g.slaHours,24),0)/Math.max(1,cityGrievances.length)).toFixed(1)}h</span></div>
+                <div><span className="text-[#737D89]">{lang==='hi'?'सेवा स्तर':'Service level'}</span> <span className="ml-1 font-bold text-[#42B86A]">{Math.round((cityGrievances.filter(g=>g.status==='resolved').length/Math.max(1,cityGrievances.length))*100)}%</span></div>
+                <div className="ml-auto flex items-center gap-2">
+                  <span className="text-[#737D89]">{lang==='hi'?'वार्ड':'Ward'}</span>
+                  <select value={selectedWardId} onChange={(e)=>{ setSelectedWardId(e.target.value); const w=city.wards.find(x=>x.id===e.target.value); if(w) setFocusTarget({coords:w.center, zoom:14, key:Date.now()}); }} className="min-w-[160px] rounded-md border border-[#E4E8ED] bg-[#F5F7FA] px-2 py-1.5 text-xs font-medium text-[#202938] outline-none focus:border-[#0755B5]">
+                    {city.wards.map(w => <option key={w.id} value={w.id}>{lang==='hi'?w.nameHi:w.name}</option>)}
+                  </select>
+                </div>
+              </div>
 
-              <MapCanvas
-                city={city}
-                darkMode={darkMode}
-                lang={lang}
-                grievances={filteredGrievances}
-                bins={city.bins}
-                hotspots={hotspots}
-                optimization={optimization}
-                layers={layers}
-                sim={sim}
-                focusTarget={focusTarget}
-                pickMode={pickMode}
-                pickedCoords={pickedCoords}
-                sidebarOpen={sidebarOpen}
-                riskZones={riskZones}
-                onMapPick={(coords) => {
-                  setPickedCoords(coords);
-                  setPickMode(false);
-                  setReportOpen(true);
-                }}
-              />
+              <div className="relative min-h-0 flex-1">
+                {/* Sidebar Toggle Button anchored inside map viewport */}
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen((p) => !p)}
+                  aria-label="Toggle sidebar"
+                  className="absolute left-3 top-3 z-[460] flex h-10 w-10 items-center justify-center rounded-xl border border-[#E4E8ED] bg-white/95 text-[#202938] shadow-md backdrop-blur md:h-9 md:w-9"
+                >
+                  {sidebarOpen ? (
+                    <PanelLeftClose className="h-4 w-4" />
+                  ) : (
+                    <PanelLeftOpen className="h-4 w-4" />
+                  )}
+                </button>
+
+                <MapCanvas
+                  city={city}
+                  darkMode={darkMode}
+                  lang={lang}
+                  grievances={filteredGrievances}
+                  bins={city.bins}
+                  hotspots={hotspots}
+                  optimization={optimization}
+                  layers={layers}
+                  sim={sim}
+                  focusTarget={focusTarget}
+                  pickMode={pickMode}
+                  pickedCoords={pickedCoords}
+                  sidebarOpen={sidebarOpen}
+                  riskZones={riskZones}
+                  onMapPick={(coords) => {
+                    setPickedCoords(coords);
+                    setPickMode(false);
+                    setReportOpen(true);
+                  }}
+                />
+              </div>
             </div>
+
+            <WardIntelPanel
+              lang={lang}
+              city={city}
+              ward={city.wards.find((w) => w.id === selectedWardId) ?? city.wards[0]}
+              grievances={cityGrievances}
+              hotspots={allCityHotspots}
+            />
           </div>
         )}
 

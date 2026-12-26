@@ -229,6 +229,78 @@ export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, opt
         </div>
       </div>
 
+      {/* Bottom: recent complaints table + category bars */}
+      <div className="grid gap-5 xl:grid-cols-2">
+        <div className="rounded-2xl border border-[#E4E8ED] bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-base font-bold text-[#202938]">{lang === 'hi' ? 'हाल की शिकायतें' : 'Recent Complaints'}</h3>
+              <p className="text-xs text-[#737D89]">{lang === 'hi' ? 'नवीनतम दर्ज रिकॉर्ड' : 'Latest recorded reports'}</p>
+            </div>
+            <span className="text-xs text-[#737D89]">{recent.length} {lang === 'hi' ? 'रिकॉर्ड' : 'records'}</span>
+          </div>
+          <div className="mt-4 overflow-x-auto">
+            <table className="min-w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#E4E8ED] text-[11px] uppercase tracking-wide text-[#737D89]">
+                  <th className="py-2 pr-3 font-semibold">{lang === 'hi' ? 'दिनांक/समय' : 'Date & Time'}</th>
+                  <th className="py-2 pr-3 font-semibold">{lang === 'hi' ? 'नागरिक' : 'Citizen'}</th>
+                  <th className="py-2 pr-3 font-semibold">{lang === 'hi' ? 'श्रेणी' : 'Category'}</th>
+                  <th className="py-2 pr-3 font-semibold">{lang === 'hi' ? 'स्थिति' : 'Status'}</th>
+                  <th className="py-2 font-semibold">{lang === 'hi' ? 'टिकट' : 'Ticket'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E4E8ED]">
+                {recent.map((g) => (
+                  <tr key={g.id} className="hover:bg-[#F5F7FA]">
+                    <td className="whitespace-nowrap py-2.5 pr-3 text-xs text-[#737D89]">{new Date(g.createdAt).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</td>
+                    <td className="py-2.5 pr-3 text-xs font-medium text-[#202938]">{g.reporterName}</td>
+                    <td className="py-2.5 pr-3 text-xs text-[#202938]">{t.categories[g.category]}</td>
+                    <td className="py-2.5 pr-3">{statusBadge(g.status)}</td>
+                    <td className="py-2.5 font-mono text-[11px] text-[#737D89]">{g.ticketCode}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[#E4E8ED] bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-base font-bold text-[#202938]">{lang === 'hi' ? 'श्रेणी में शिकायतें' : 'Complaints in Category'}</h3>
+              <p className="text-xs text-[#737D89]">{lang === 'hi' ? 'कुल शिकायतों का हिस्सा' : 'Share of total complaints'}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="relative h-14 w-14">
+                <svg viewBox="0 0 36 36" className="h-14 w-14 -rotate-90">
+                  <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#E4E8ED" strokeWidth="3.5" />
+                  <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#42B86A" strokeWidth="3.5" strokeDasharray={`${total ? Math.round((resolved/Math.max(1,total))*100) : 0}, 100`} />
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-[#202938]">{total ? Math.round((resolved/Math.max(1,total))*100) : 0}%</div>
+              </div>
+              <div className="text-[11px] text-[#737D89]"><div className="font-semibold text-[#202938]">{lang === 'hi' ? 'सेवा स्तर' : 'Service level'}</div><div>{resolved}/{total} {lang === 'hi' ? 'हल' : 'resolved'}</div></div>
+            </div>
+          </div>
+          <div className="mt-5 space-y-4">
+            {categoryData.map((c) => {
+              const pct = total ? Math.round((c.count / total) * 100) : 0;
+              return (
+                <div key={c.name}>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-medium text-[#202938]">{c.name}</span>
+                    <span className="text-xs font-semibold text-[#737D89]">{pct}% <span className="font-normal">({c.count})</span></span>
+                  </div>
+                  <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[#edf1f5]">
+                    <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: c.fill }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
       {/* Route impact small strip */}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-[#E4E8ED] bg-white p-4 shadow-sm"><div className="flex items-center gap-2 text-sm text-[#737D89]"><Activity className="h-4 w-4 text-[#0755B5]" />{lang === 'hi' ? 'रूट दूरी बचत' : 'Route distance saved'}</div><div className="mt-2 text-2xl font-bold text-[#202938]">{optimization.totalSavedKm} km</div></div>

@@ -53,9 +53,19 @@ export function Header({
     { id: 'ledger', label: t.navLedger, icon: ShieldCheck, alert: !ledgerValid },
   ];
 
+  const now = new Date();
+  const dateStr = now.toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   return (
     <>
-      <div className="h-1 w-full bg-gradient-to-r from-[#f59e0b] via-white to-[#138808]" />
+      <div className="hidden items-center justify-between bg-[#202938] px-4 py-1.5 text-[11px] text-slate-200 sm:flex">
+        <div className="flex items-center gap-4">
+          <span>Citizen Support: <span className="font-semibold text-white">1800-180-5678</span></span>
+          <span className="hidden text-slate-400 md:inline">|</span>
+          <span className="hidden md:inline">support@nagardrishti.up.gov.in</span>
+        </div>
+        <div className="text-slate-300">{dateStr}</div>
+      </div>
+      <div className="h-1 w-full bg-gradient-to-r from-[#E6B332] via-white to-[#42B86A]" />
       <header className="sticky top-0 z-30 border-b border-[#0c2d4d] bg-[#123B65] text-white shadow-sm">
         <div className="flex items-center justify-between gap-2 px-3 py-2 sm:px-4 lg:px-5">
           {/* Brand */}
@@ -182,7 +192,7 @@ export function Header({
                 <span className="absolute inset-x-4 top-0 h-0.5 rounded-b-full bg-[#E6B332]" />
               )}
               <Icon className="h-4 w-4 shrink-0" />
-              <span className="w-full truncate text-center">{item.label}</span>
+              <span className="w-full truncate text-center text-[9px] leading-tight">{item.label}</span>
               {item.alert && (
                 <span className="absolute right-3 top-1.5 h-2 w-2 rounded-full bg-rose-500" />
               )}
