@@ -789,6 +789,11 @@ export default function App() {
               darkMode={darkMode}
               grievances={cityGrievances}
               optimization={optimization}
+              onFocusGrievance={(g) => {
+                setActiveView('map');
+                setSelectedWardId(g.wardId);
+                setFocusTarget({ coords: g.coords, zoom: 16, key: Date.now() });
+              }}
             />
           </div>
         )}

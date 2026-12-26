@@ -9,11 +9,12 @@ interface AnalyticsViewProps {
   darkMode: boolean;
   grievances: Grievance[];
   optimization: CityOptimizationSummary;
+  onFocusGrievance?: (g: Grievance) => void;
 }
 
 const STATUS_COLORS: Record<string, string> = { open: '#DC5555', clustered: '#0755B5', dispatched: '#E99A43', resolved: '#42B86A' };
 
-export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, optimization }: AnalyticsViewProps) {
+export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, optimization, onFocusGrievance }: AnalyticsViewProps) {
   const t = translations[lang];
   const axis = '#737D89';
   const grid = '#E4E8ED';
@@ -252,7 +253,7 @@ export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, opt
               </thead>
               <tbody className="divide-y divide-[#E4E8ED]">
                 {recent.map((g) => (
-                  <tr key={g.id} className="hover:bg-[#F5F7FA]">
+                  <tr key={g.id} className="hover:bg-[#F5F7FA] cursor-pointer" onClick={() => onFocusGrievance?.(g)}>
                     <td className="whitespace-nowrap py-2.5 pr-3 text-xs text-[#737D89]">{new Date(g.createdAt).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</td>
                     <td className="py-2.5 pr-3 text-xs font-medium text-[#202938]">{g.reporterName}</td>
                     <td className="py-2.5 pr-3 text-xs text-[#202938]">{t.categories[g.category]}</td>
