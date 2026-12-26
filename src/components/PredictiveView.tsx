@@ -91,8 +91,8 @@ export function PredictiveView({ lang, forecast, onFocusZone, onPreDeploy }: Pre
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => onFocusZone(z)} className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:border-emerald-500 dark:border-slate-700 dark:text-slate-200">Map</button>
-                  <button type="button" onClick={() => onPreDeploy(z)} className="rounded-lg bg-amber-500 px-2.5 py-1.5 text-[11px] font-semibold text-slate-950 hover:bg-amber-400">{t.preDeploy}</button>
+                  <button type="button" onClick={() => onFocusZone(z)} className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:border-[#0b3c6d] dark:border-slate-700 dark:text-slate-200">Map</button>
+                  <button type="button" onClick={() => onPreDeploy(z)} className="rounded-lg bg-amber-500 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-amber-400">{t.preDeploy}</button>
                 </div>
               </div>
 
@@ -103,8 +103,8 @@ export function PredictiveView({ lang, forecast, onFocusZone, onPreDeploy }: Pre
                     {z.drivers.map((d, i) => <li key={i} className="flex gap-1.5"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-slate-400" />{d}</li>)}
                   </ul>
                 </div>
-                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3">
-                  <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">{t.recommendedAction}</div>
+                <div className="rounded-xl border border-[#0b3c6d]/15 bg-[#0b3c6d]/5 p-3">
+                  <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#0b3c6d] dark:text-[#7dd3a8]">{t.recommendedAction}</div>
                   <p className="text-[11px] leading-relaxed text-slate-700 dark:text-slate-200">{lang === 'hi' ? z.recommendedActionHi : z.recommendedAction}</p>
                 </div>
               </div>

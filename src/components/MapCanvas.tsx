@@ -444,7 +444,7 @@ export function MapCanvas({
 
       {/* Pick-on-map banner */}
       {pickMode && (
-        <div className="pointer-events-none absolute left-1/2 top-14 z-[450] w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-full bg-emerald-500 px-4 py-1.5 text-center text-xs font-semibold text-slate-950 shadow-lg shadow-emerald-500/30 sm:top-3">
+        <div className="pointer-events-none absolute left-1/2 top-14 z-[450] w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-full bg-[#f59e0b] px-4 py-1.5 text-center text-xs font-semibold text-[#1f2937] shadow-lg shadow-amber-900/10 sm:top-3">
           {t.pickOnMapHint}
         </div>
       )}
@@ -468,13 +468,13 @@ export function MapCanvas({
             {lang === 'hi' ? 'P4 उच्च' : 'P4 High'}
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />{' '}
+            <span className="h-2.5 w-2.5 rounded-full bg-[#0b3c6d]" />{' '}
             {lang === 'hi' ? 'हल' : 'Resolved'}
           </span>
         </div>
         <div className="hidden items-center gap-3 sm:flex">
           <span className="inline-flex items-center gap-1">
-            <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded bg-slate-900 text-[8px] font-bold text-emerald-400 ring-1 ring-emerald-500">
+            <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded bg-slate-900 text-[8px] font-bold text-[#138808] ring-1 ring-[#0b3c6d]">
               D
             </span>
             {lang === 'hi' ? 'डिपो' : 'Depot'}
@@ -499,7 +499,7 @@ export function MapCanvas({
           <span className="text-slate-400">|</span>
           <span>85m AGL</span>
           <span className="text-slate-400">|</span>
-          <span className="text-emerald-300">Bat 79%</span>
+          <span className="text-[#7dd3a8]">Bat 79%</span>
         </div>
       )}
     </div>

@@ -139,12 +139,12 @@ export function OverviewSidebar({
             {slaRiskCount}
           </div>
         </div>
-        <div className="rounded-xl bg-emerald-500/10 p-2.5 ring-1 ring-emerald-500/30">
-          <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+        <div className="rounded-xl bg-[#0b3c6d]/5 p-2.5 ring-1 ring-[#0b3c6d]/25">
+          <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-[#0b3c6d] dark:text-[#7dd3a8]">
             <span>{t.co2Saved}</span>
-            <Leaf className="h-3.5 w-3.5 text-emerald-500" />
+            <Leaf className="h-3.5 w-3.5 text-[#138808]" />
           </div>
-          <div className="mt-1 text-xl font-bold text-emerald-700 dark:text-emerald-300">
+          <div className="mt-1 text-xl font-bold text-[#0b3c6d] dark:text-[#7dd3a8]">
             {optimization.totalCo2SavedKg.toFixed(1)}{' '}
             <span className="text-xs font-medium">kg</span>
           </div>
@@ -159,7 +159,7 @@ export function OverviewSidebar({
           className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition ${
             sim.running
               ? 'bg-amber-500/20 text-amber-700 ring-1 ring-amber-500/40 hover:bg-amber-500/30 dark:text-amber-300'
-              : 'bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/40 hover:bg-emerald-500/25 dark:text-emerald-300'
+              : 'bg-[#0b3c6d]/10 text-[#0b3c6d] ring-1 ring-[#0b3c6d]/30 hover:bg-[#0b3c6d]/15 dark:text-[#7dd3a8]'
           }`}
         >
           {sim.running ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -169,12 +169,12 @@ export function OverviewSidebar({
           type="button"
           onClick={onResetSim}
           title={t.resetSim}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-slate-600 hover:border-emerald-500 hover:text-emerald-600 dark:border-slate-700 dark:text-slate-300"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-slate-600 hover:border-[#0b3c6d] hover:text-[#0b3c6d] dark:border-slate-700 dark:text-slate-300"
         >
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
         <div className="hidden items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-mono font-medium text-slate-600 sm:flex dark:bg-slate-900 dark:text-slate-300">
-          <Route className="h-3 w-3 text-emerald-400" />-{optimization.totalSavedPercent}%
+          <Route className="h-3 w-3 text-[#138808]" />-{optimization.totalSavedPercent}%
         </div>
       </div>
 
@@ -202,7 +202,7 @@ export function OverviewSidebar({
                 onClick={() => onToggleLayer(key)}
                 className={`rounded-md px-2.5 py-1.5 text-[11px] font-medium transition ${
                   layers[key]
-                    ? 'bg-slate-900 text-white dark:bg-emerald-500/20 dark:text-emerald-300 dark:ring-1 dark:ring-emerald-500/40'
+                    ? 'bg-slate-900 text-white dark:bg-[#0b3c6d]/10 dark:text-[#7dd3a8] dark:ring-1 dark:ring-[#0b3c6d]/30'
                     : 'bg-slate-100 text-slate-500 dark:bg-slate-900 dark:text-slate-500'
                 }`}
               >
@@ -249,7 +249,7 @@ export function OverviewSidebar({
               max={5}
               value={minSeverity}
               onChange={(e) => onMinSeverity(Number(e.target.value))}
-              className="h-1 flex-1 accent-emerald-500"
+              className="h-1 flex-1 accent-[#0b3c6d]"
             />
           </div>
         </section>
@@ -318,7 +318,7 @@ export function OverviewSidebar({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') onFocusGrievance(g);
                   }}
-                  className="cursor-pointer rounded-xl border border-slate-200 bg-white p-2.5 transition hover:border-emerald-500/60 dark:border-slate-800 dark:bg-slate-900/50 dark:hover:border-emerald-500/50"
+                  className="cursor-pointer rounded-xl border border-slate-200 bg-white p-2.5 transition hover:border-[#0b3c6d]/40 dark:border-slate-800 dark:bg-slate-900/50 dark:hover:border-[#0b3c6d]/40"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -357,7 +357,7 @@ export function OverviewSidebar({
                       {g.status !== 'resolved' ? (
                         <label
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex cursor-pointer items-center gap-0.5 rounded bg-emerald-500/15 px-2 py-1 font-medium text-emerald-700 hover:bg-emerald-500/30 dark:text-emerald-300"
+                          className="inline-flex cursor-pointer items-center gap-0.5 rounded bg-[#0b3c6d]/10 px-2 py-1 font-medium text-[#0b3c6d] hover:bg-[#0b3c6d]/20 dark:text-[#7dd3a8]"
                           title={t.verifyFix}
                         >
                           <Camera className="h-2.5 w-2.5" />
@@ -366,7 +366,7 @@ export function OverviewSidebar({
                             onChange={(e) => { const f = e.target.files?.[0]; if (f) onUploadAfterPhoto(g.id, f); e.currentTarget.value=''; }} />
                         </label>
                       ) : (
-                        <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-semibold text-emerald-600 dark:text-emerald-300">
+                        <span className="rounded bg-[#0b3c6d]/10 px-1.5 py-0.5 font-semibold text-[#0b3c6d] dark:text-[#7dd3a8]">
                           {t.statuses.resolved}
                         </span>
                       )}
@@ -374,7 +374,7 @@ export function OverviewSidebar({
                   </div>
                   {g.proofOfFix && (
                     <div className={`mt-2 rounded-lg border px-2 py-1.5 text-[10px] ${
-                      g.proofOfFix.aiVerdict === 'verified' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                      g.proofOfFix.aiVerdict === 'verified' ? 'border-[#0b3c6d]/20 bg-[#0b3c6d]/5 text-[#0b3c6d] dark:text-[#7dd3a8]'
                       : g.proofOfFix.aiVerdict === 'suspicious' ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
                       : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'}`}>
                       <div className="flex items-center gap-1 font-semibold">

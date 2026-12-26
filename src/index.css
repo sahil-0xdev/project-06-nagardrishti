@@ -4,183 +4,91 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  :root {
+    --gov-navy: #0b3c6d;
+    --gov-navy-dark: #072b4f;
+    --gov-saffron: #f59e0b;
+    --gov-green: #138808;
+    --gov-bg: #f4f7fb;
+    --gov-surface: #ffffff;
+    --gov-border: #d7e3ef;
+    --gov-text: #1f2937;
+    --gov-muted: #5b6b7c;
+  }
+
   html,
   body,
   #root {
     height: 100%;
-    font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    font-family: 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, sans-serif;
   }
 
-  html {
-    overflow-x: hidden;
-    -webkit-text-size-adjust: 100%;
-  }
-
+  html { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
   body {
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
+    background: var(--gov-bg);
+    color: var(--gov-text);
   }
+  #root { height: 100dvh; }
+  @supports not (height: 100dvh) { #root { height: 100vh; } }
 
-  /* Dynamic viewport keeps the app clear of Android's collapsing address bar */
-  #root {
-    height: 100dvh;
-  }
-
-  @supports not (height: 100dvh) {
-    #root {
-      height: 100vh;
-    }
-  }
-
-  button,
-  select,
-  input,
-  [role='button'] {
-    touch-action: manipulation;
-  }
-
-  .font-mono {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  }
+  button, select, input, [role='button'] { touch-action: manipulation; }
+  .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
 }
 
-/* Safe-area helpers for notches and Android gesture navigation */
-.pb-safe {
-  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
-}
-.bottom-safe {
-  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
-}
+/* Safe-area helpers */
+.pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }
+.bottom-safe { bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+@media (pointer: coarse) { button, select, [role='button'] { min-height: 36px; } }
 
-/* Hide scrollbars on horizontally scrollable navigation strips */
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
+/* Simple scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(11, 60, 109, 0.25); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(11, 60, 109, 0.45); }
 
-/* Comfortable touch targets on phones and tablets */
-@media (pointer: coarse) {
-  button,
-  select,
-  [role='button'] {
-    min-height: 36px;
-  }
-}
-
-/* Smooth subtle scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.35);
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.55);
-}
-
-/* Leaflet overrides to blend cleanly with dark/light command center */
+/* Leaflet - clean gov look */
 .leaflet-container {
-  background: #0b1120;
-  font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+  background: #e9eef5;
+  font-family: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
   z-index: 1;
 }
-
-/* Dark-mode styling applied strictly to OSM raster tiles so markers & routes keep true colors */
-.dark .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(86%) contrast(94%) saturate(70%);
-}
-
+/* Keep map tiles natural (no dark inversion) */
+.dark .leaflet-tile-pane { filter: none; }
 .leaflet-popup-content-wrapper {
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 0;
   overflow: hidden;
-  box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+  border: 1px solid #d7e3ef;
 }
-
-.dark .leaflet-popup-content-wrapper,
-.dark .leaflet-popup-tip {
-  background: #0f172a;
-  color: #f1f5f9;
-  border: 1px solid rgba(148, 163, 184, 0.22);
+.dark .leaflet-popup-content-wrapper, .dark .leaflet-popup-tip {
+  background: #ffffff;
+  color: #1f2937;
+  border: 1px solid #d7e3ef;
 }
-
-.leaflet-popup-content {
-  margin: 0 !important;
-  min-width: 0;
-  width: min(240px, calc(100vw - 48px)) !important;
-}
-
+.leaflet-popup-content { margin: 0 !important; min-width: 0; width: min(240px, calc(100vw - 48px)) !important; }
 .leaflet-control-attribution {
   font-size: 10px !important;
-  background: rgba(15, 23, 42, 0.72) !important;
-  color: #cbd5e1 !important;
-  backdrop-filter: blur(6px);
+  background: rgba(255,255,255,0.9) !important;
+  color: #334155 !important;
 }
-
 @media (max-width: 640px) {
-  .leaflet-control-attribution {
-    font-size: 8px !important;
-    padding: 0 3px !important;
-  }
-  .leaflet-control-zoom a {
-    width: 32px !important;
-    height: 32px !important;
-    line-height: 32px !important;
-  }
+  .leaflet-control-attribution { font-size: 8px !important; padding: 0 3px !important; }
+  .leaflet-control-zoom a { width: 32px !important; height: 32px !important; line-height: 32px !important; }
 }
-.leaflet-control-attribution a {
-  color: #34d399 !important;
-}
+.leaflet-control-attribution a { color: #0b3c6d !important; }
 
-/* Pulsing ring for critical hotspot & live indicator */
 @keyframes pulse-ring {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.9;
-  }
-  70% {
-    transform: scale(1.65);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1.65);
-    opacity: 0;
-  }
+  0% { transform: scale(0.9); opacity: 0.9; }
+  70% { transform: scale(1.65); opacity: 0; }
+  100% { transform: scale(1.65); opacity: 0; }
 }
-
-.nd-pulse {
-  animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-.nd-map-pin {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.18s ease;
-}
-
-.nd-map-pin:hover {
-  transform: scale(1.18);
-  z-index: 1000 !important;
-}
-
-.pick-cursor .leaflet-container {
-  cursor: crosshair !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nd-pulse {
-    animation: none;
-  }
-  * {
-    scroll-behavior: auto !important;
-  }
-}
+.nd-pulse { animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.nd-map-pin { display: flex; align-items: center; justify-content: center; transition: transform 0.18s ease; }
+.nd-map-pin:hover { transform: scale(1.18); z-index: 1000 !important; }
+.pick-cursor .leaflet-container { cursor: crosshair !important; }
+@media (prefers-reduced-motion: reduce) { .nd-pulse { animation: none; } * { scroll-behavior: auto !important; } }

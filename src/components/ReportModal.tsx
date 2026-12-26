@@ -230,10 +230,10 @@ export function ReportModal({
 
         {receipt ? (
           <div className="space-y-4 p-4 pb-safe sm:p-5">
-            <div className="flex items-center gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4">
-              <CheckCircle2 className="h-8 w-8 shrink-0 text-emerald-500" />
+            <div className="flex items-center gap-3 rounded-xl border border-[#0b3c6d]/30 bg-[#0b3c6d]/5 p-4">
+              <CheckCircle2 className="h-8 w-8 shrink-0 text-[#138808]" />
               <div>
-                <div className="text-sm font-bold text-emerald-700 dark:text-emerald-300">
+                <div className="text-sm font-bold text-[#0b3c6d] dark:text-[#7dd3a8]">
                   {t.receiptTitle}
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300">{t.submitSuccess}</p>
@@ -263,7 +263,7 @@ export function ReportModal({
               </div>
               <div className="border-t border-slate-200 pt-2 dark:border-slate-800">
                 <div className="text-[10px] uppercase text-slate-500">SHA-256 Ledger Seal</div>
-                <div className="mt-0.5 break-all font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+                <div className="mt-0.5 break-all font-mono text-[11px] text-[#0b3c6d] dark:text-[#138808]">
                   {receipt.auditHash}
                 </div>
                 <div className="mt-0.5 text-[10px] text-slate-400">
@@ -275,7 +275,7 @@ export function ReportModal({
             <button
               type="button"
               onClick={handleResetAndClose}
-              className="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400"
+              className="w-full rounded-xl bg-[#0b3c6d] py-2.5 text-sm font-bold text-white hover:bg-[#0a4f8f]"
             >
               {t.done}
             </button>
@@ -299,15 +299,15 @@ export function ReportModal({
               <button
                 type="button"
                 onClick={handleUseGps}
-                className="flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:border-emerald-500 dark:border-slate-700 dark:text-slate-200"
+                className="flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:border-[#0b3c6d] dark:border-slate-700 dark:text-slate-200"
               >
-                <LocateFixed className="h-3.5 w-3.5 text-emerald-500" />
+                <LocateFixed className="h-3.5 w-3.5 text-[#138808]" />
                 {t.useGps}
               </button>
               <button
                 type="button"
                 onClick={onStartPickOnMap}
-                className="flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:border-emerald-500 dark:border-slate-700 dark:text-slate-200"
+                className="flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:border-[#0b3c6d] dark:border-slate-700 dark:text-slate-200"
               >
                 <MapPin className="h-3.5 w-3.5 text-amber-500" />
                 {t.pickOnMap}
@@ -336,7 +336,7 @@ export function ReportModal({
                     ? 'जैसे: अमीनाबाद में कचरा और खुली नाली जाम'
                     : 'e.g., Overflowing garbage & blocked drain near school'
                 }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none focus:border-[#0b3c6d] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
             </div>
 
@@ -353,7 +353,7 @@ export function ReportModal({
                     ? 'समस्या की पूरी जानकारी लिखें या माइक से बोलें...'
                     : 'Describe severity, duration, or nearby hospital/school...'
                 }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none focus:border-[#0b3c6d] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
             </div>
 
@@ -366,7 +366,7 @@ export function ReportModal({
                   value={locationHint}
                   onChange={(e) => setLocationHint(e.target.value)}
                   placeholder="e.g., Near Metro Gate 2"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none focus:border-[#0b3c6d] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                 />
               </div>
               <div>
@@ -377,14 +377,14 @@ export function ReportModal({
                   value={reporterName}
                   onChange={(e) => setReporterName(e.target.value)}
                   placeholder="e.g., Aarav Singh"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none focus:border-[#0b3c6d] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                 />
               </div>
             </div>
 
             {/* Photo Upload */}
             <div className="flex items-center gap-3">
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-dashed border-slate-400 px-3 py-2 text-xs font-medium text-slate-600 transition hover:border-emerald-500 hover:text-emerald-600 dark:border-slate-600 dark:text-slate-300">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-dashed border-slate-400 px-3 py-2 text-xs font-medium text-slate-600 transition hover:border-[#0b3c6d] hover:text-[#0b3c6d] dark:border-slate-600 dark:text-slate-300">
                 <Camera className="h-3.5 w-3.5" />
                 {t.photoLabel}
                 <input
@@ -395,7 +395,7 @@ export function ReportModal({
                 />
               </label>
               {photoDataUrl && (
-                <div className="relative h-12 w-16 overflow-hidden rounded-lg ring-1 ring-emerald-500/40">
+                <div className="relative h-12 w-16 overflow-hidden rounded-lg ring-1 ring-[#0b3c6d]/30">
                   <img src={photoDataUrl} alt="Uploaded preview" className="h-full w-full object-cover" />
                   <button
                     type="button"
@@ -472,7 +472,7 @@ export function ReportModal({
                         onUpvoteDuplicate(m.grievance.id);
                         handleResetAndClose();
                       }}
-                      className="flex shrink-0 items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 text-[10px] font-bold text-slate-950 hover:bg-amber-400"
+                      className="flex shrink-0 items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-amber-400"
                     >
                       <ThumbsUp className="h-3 w-3" />
                       {t.upvoteExisting}
@@ -493,7 +493,7 @@ export function ReportModal({
               <button
                 type="submit"
                 disabled={submitting || !title.trim()}
-                className="rounded-xl bg-emerald-500 px-5 py-2 text-xs font-bold text-slate-950 shadow-sm shadow-emerald-500/30 hover:bg-emerald-400 disabled:opacity-50"
+                className="rounded-xl bg-[#0b3c6d] px-5 py-2 text-xs font-bold text-white shadow-sm shadow-[#0b3c6d]/20 hover:bg-[#0a4f8f] disabled:opacity-50"
               >
                 {submitting ? 'Sealing SHA-256…' : t.submitNew}
               </button>
