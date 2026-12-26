@@ -37,6 +37,7 @@ export interface MapLayerVisibility {
 interface OverviewSidebarProps {
   lang: Language;
   onClose?: () => void;
+  city?: { wards: { id: string; name: string; nameHi: string }[] };
   grievances: Grievance[];
   filteredGrievances: Grievance[];
   hotspots: HotspotCluster[];
@@ -52,6 +53,8 @@ interface OverviewSidebarProps {
   sim: SimulationState;
   onToggleSim: () => void;
   onResetSim: () => void;
+  selectedWardId?: string;
+  onSelectWard?: (wardId: string) => void;
   onFocusHotspot: (hs: HotspotCluster) => void;
   onFocusGrievance: (g: Grievance) => void;
   onResolveGrievance: (id: string) => void;
@@ -72,6 +75,7 @@ const ALL_CATEGORIES: GrievanceCategory[] = [
 export function OverviewSidebar({
   lang,
   onClose,
+  city,
   grievances,
   filteredGrievances,
   hotspots,
@@ -87,6 +91,8 @@ export function OverviewSidebar({
   sim,
   onToggleSim,
   onResetSim,
+  selectedWardId,
+  onSelectWard,
   onFocusHotspot,
   onFocusGrievance,
   onResolveGrievance: _onResolveGrievance,
@@ -213,6 +219,29 @@ export function OverviewSidebar({
             ))}
           </div>
         </section>
+
+        {/* Wards (GIS) */}
+        {city?.wards && (
+          <section>
+            <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#737D89]">
+              <span>{lang === 'hi' ? 'वार्ड' : 'Wards'}</span>
+              <span className="font-normal normal-case text-[#737D89]">{city.wards.length}</span>
+            </div>
+            <div className="max-h-40 space-y-1 overflow-y-auto pr-1">
+              {city.wards.map((w) => {
+                const count = grievances.filter((g) => g.wardId === w.id && g.status !== 'resolved').length;
+                const active = selectedWardId === w.id;
+                return (
+                  <button key={w.id} type="button" onClick={() => onSelectWard?.(w.id)}
+                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-[11px] transition ${active ? 'bg-[#EAF4FF] text-[#0755B5] ring-1 ring-[#0755B5]/20' : 'bg-[#F5F7FA] text-[#202938] hover:bg-[#eef3f8]'}`}>
+                    <span className="truncate font-medium">{lang === 'hi' ? w.nameHi : w.name}</span>
+                    <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${count>0 ? 'bg-[#fff4e5] text-[#c97a1a]' : 'bg-white text-[#737D89] ring-1 ring-[#E4E8ED]'}`}>{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* Filters */}
         <section className="grid grid-cols-2 gap-2">

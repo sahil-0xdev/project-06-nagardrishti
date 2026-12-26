@@ -147,6 +147,14 @@ export function MapCanvas({
     if (!group) return;
     group.clearLayers();
 
+    // Ward centers (light labels for GIS context)
+    for (const w of city.wards) {
+      const marker = L.circleMarker([w.center.lat, w.center.lng], {
+        radius: 4, color: '#0755B5', weight: 1.5, fillColor: '#ffffff', fillOpacity: 1,
+      }).bindTooltip(lang === 'hi' ? w.nameHi : w.name, { direction: 'top', offset: [0,-4] });
+      marker.addTo(group);
+    }
+
     // Depots & Transfer stations
     for (const d of city.depots) {
       const icon = L.divIcon({
@@ -444,18 +452,18 @@ export function MapCanvas({
 
       {/* Pick-on-map banner */}
       {pickMode && (
-        <div className="pointer-events-none absolute left-1/2 top-14 z-[450] w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-full bg-[#f59e0b] px-4 py-1.5 text-center text-xs font-semibold text-[#1f2937] shadow-lg shadow-amber-900/10 sm:top-3">
+        <div className="pointer-events-none absolute left-1/2 top-14 z-[450] w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-full bg-[#E6B332] px-4 py-1.5 text-center text-xs font-semibold text-[#202938] shadow-lg sm:top-3">
           {t.pickOnMapHint}
         </div>
       )}
 
       {/* Floating Legend */}
       <div
-        className={`absolute bottom-6 left-3 z-[400] flex max-w-[calc(100%-150px)] flex-col gap-1 rounded-xl border border-slate-300/60 bg-white/92 p-2 text-[9px] shadow-lg backdrop-blur-md sm:bottom-3 sm:max-w-none sm:gap-1.5 sm:p-2.5 sm:text-[10px] dark:border-slate-700/70 dark:bg-slate-950/88 dark:text-slate-300 ${
+        className={`absolute bottom-6 left-3 z-[400] flex max-w-[calc(100%-150px)] flex-col gap-1 rounded-xl border border-[#E4E8ED] bg-white/95 p-2 text-[9px] text-[#202938] shadow-lg backdrop-blur-md sm:bottom-3 sm:max-w-none sm:gap-1.5 sm:p-2.5 sm:text-[10px] ${
           sidebarOpen ? 'hidden md:flex' : 'flex'
         }`}
       >
-        <div className="font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="font-semibold uppercase tracking-wider text-[#737D89]">
           {lang === 'hi' ? `${city.nameHi} GIS संकेत` : `${city.name} GIS Legend`}
         </div>
         <div className="flex items-center gap-3">

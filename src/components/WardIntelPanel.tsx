@@ -42,7 +42,7 @@ export function WardIntelPanel({ lang, city, ward, grievances, hotspots }: Props
   ];
 
   return (
-    <aside className="hidden w-[320px] shrink-0 overflow-y-auto border-l border-[#E4E8ED] bg-white xl:block">
+    <aside className="w-full overflow-y-auto border-t border-[#E4E8ED] bg-white xl:w-[320px] xl:shrink-0 xl:border-l xl:border-t-0">
       <div className="border-b border-[#E4E8ED] p-4">
         <div className="flex items-start justify-between gap-2">
           <div>

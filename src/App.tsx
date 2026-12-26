@@ -634,6 +634,7 @@ export default function App() {
               <OverviewSidebar
                 lang={lang}
                 onClose={() => setSidebarOpen(false)}
+                city={city}
                 grievances={cityGrievances}
                 filteredGrievances={filteredGrievances}
                 hotspots={hotspots}
@@ -649,11 +650,19 @@ export default function App() {
                 sim={sim}
                 onToggleSim={() => setSim((prev) => ({ ...prev, running: !prev.running }))}
                 onResetSim={() => setSim((prev) => ({ ...prev, progress: 0, running: false }))}
+                selectedWardId={selectedWardId}
+                onSelectWard={(wardId) => {
+                  setSelectedWardId(wardId);
+                  const w = city.wards.find((x) => x.id === wardId);
+                  if (w) setFocusTarget({ coords: w.center, zoom: 14, key: Date.now() });
+                }}
                 onFocusHotspot={(hs: HotspotCluster) => {
+                  setSelectedWardId(hs.wardId);
                   setFocusTarget({ coords: hs.centroid, zoom: 15, key: Date.now() });
                   if (window.innerWidth < 1024) setSidebarOpen(false);
                 }}
                 onFocusGrievance={(g: Grievance) => {
+                  setSelectedWardId(g.wardId);
                   setFocusTarget({ coords: g.coords, zoom: 16, key: Date.now() });
                   if (window.innerWidth < 1024) setSidebarOpen(false);
                 }}
