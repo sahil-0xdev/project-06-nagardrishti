@@ -71,7 +71,7 @@ export function Header({
                 </span>
               </div>
               <p className="hidden truncate text-[11px] text-blue-100 sm:block">
-                {t.tagline}
+                Government of Uttar Pradesh | Smart City Mission
               </p>
             </div>
           </div>

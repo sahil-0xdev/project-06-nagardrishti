@@ -455,7 +455,7 @@ export function ReportModal({
                 {duplicates.map((m) => (
                   <div
                     key={m.grievance.id}
-                    className="flex items-center justify-between gap-2 rounded-lg bg-white/80 p-2 text-[11px] dark:bg-slate-950/70"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-white p-2 text-[11px]"
                   >
                     <div className="min-w-0">
                       <div className="truncate font-semibold text-slate-900 dark:text-white">
