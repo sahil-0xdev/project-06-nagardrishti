@@ -438,8 +438,8 @@ export default function App() {
     showToast(`✅ ${grievance.ticketCode}: ${t.citizenConfirmed}`);
   };
 
-  const handlePreDeploy = async (zone: PredictiveRiskZone, opts?: { silent?: boolean }) => {
-    const activeChain = originalLedgerBackup ?? ledger;
+  const handlePreDeploy = async (zone: PredictiveRiskZone, opts?: { silent?: boolean; baseLedger?: AuditBlock[] }) => {
+    const activeChain = opts?.baseLedger ?? originalLedgerBackup ?? ledger;
     let nextLedger = await appendAuditBlock(activeChain, {
       action: 'RISK_PREDICTED',
       cityId,
@@ -704,7 +704,8 @@ export default function App() {
               onPreDeployAll={async () => {
                 const high = riskForecast.zones.filter(z => z.riskLevel === 'high' || z.riskLevel === 'critical');
                 if (high.length === 0) { showToast('No high/critical risk zones right now.'); return; }
-                for (const z of high) { await handlePreDeploy(z, { silent: true }); }
+                let next = originalLedgerBackup ?? ledger;
+                for (const z of high) { next = await handlePreDeploy(z, { silent: true, baseLedger: next }); }
                 setActiveView('ledger');
                 showToast(`🚨 Preventive actions logged for ${high.length} high-risk zones.`);
               }}

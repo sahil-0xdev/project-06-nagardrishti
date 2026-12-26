@@ -88,8 +88,8 @@ export function Header({
                   onClick={() => onViewChange(item.id)}
                   className={`relative flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                     active
-                      ? 'bg-[#0b3c6d] text-slate-950 shadow-sm shadow-[#0b3c6d]/20'
-                      : 'text-slate-600 text-blue-100 hover:bg-white/10 hover:text-white'
+                      ? 'bg-white text-[#0b3c6d] shadow-sm'
+                      : 'text-blue-100 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
