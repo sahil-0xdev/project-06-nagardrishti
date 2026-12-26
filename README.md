@@ -2,7 +2,9 @@
 
 > **Hack Uttar Pradesh Submission — Track:** *Spatial Web & Smart Civic Infrastructure*
 
-NagarDrishti is a real-time, bilingual (**English + हिन्दी**) Spatial Web command center built for Uttar Pradesh’s tier-2/tier-3 smart cities (**Lucknow, Varanasi, Kanpur, Prayagraj**). It unifies citizen grievance telemetry, **DBSCAN hotspot clustering**, **capacity-aware 2-opt waste route optimization**, **live fleet & drone simulation**, and a **Web Crypto SHA-256 tamper-evident audit ledger** into a zero-backend-dependency web app deployable directly on **GitHub Pages**.
+NagarDrishti is a bilingual (**English + हिन्दी**) civic-services demonstration for four Uttar Pradesh cities (**Lucknow, Varanasi, Kanpur, Prayagraj**). It combines locally stored citizen reports, **DBSCAN hotspot clustering**, **capacity-aware 2-opt waste route optimization**, simulated fleet and drone telemetry, and a **Web Crypto SHA-256 tamper-evident civic audit ledger** in a zero-backend web app deployable on **GitHub Pages**.
+
+**Deployment and data scope:** This is a browser-only demo, not an official government service. It has no connected municipal backend, authentication, live city feed, verified public support contact, citizen rating collection, or cross-device sync. Seeded reports, wards, bins, fleet and forecasts are demonstration data. Reports entered by a visitor remain in that browser's local storage; do not use the site for real emergency or government submissions.
 
 ---
 

@@ -1,4 +1,4 @@
-import { Activity, AlertTriangle, Bot, CheckCircle2, Clock3, MessageSquare, ThumbsUp } from 'lucide-react';
+import { Activity, AlertTriangle, Bot, CheckCircle2, Clock3, MessageSquare, Search, ThumbsUp } from 'lucide-react';
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { CATEGORY_COLORS, translations } from '../i18n/translations';
@@ -22,17 +22,22 @@ export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, opt
   const tooltipStyle = { backgroundColor: '#FFFFFF', borderColor: '#E4E8ED', borderRadius: '10px', fontSize: '12px', color: '#202938' };
 
   const total = grievances.length;
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<Grievance['status'] | 'all'>('all');
   const resolved = grievances.filter((g) => g.status === 'resolved').length;
   const open = grievances.filter((g) => g.status === 'open').length;
   const inProgress = grievances.filter((g) => g.status === 'clustered' || g.status === 'dispatched').length;
   const escalated = grievances.filter((g) => g.severity >= 4 && g.status !== 'resolved').length;
-  const resolvedToday = grievances.filter((g) => g.status === 'resolved').length; // demo/local data
-  const satisfaction = total ? Math.max(72, Math.min(98, Math.round(75 + (resolved / Math.max(1, total)) * 23))) : 92;
+  const resolvedToday = grievances.filter((g) => g.status === 'resolved' && new Date(g.resolvedAt ?? g.createdAt).toDateString() === new Date().toDateString()).length;
+  const aiTriaged = grievances.filter((g) => Boolean(g.aiSource)).length;
   const avgResponseHrs = grievances.length
     ? (grievances.reduce((a, g) => a + Math.max(1, Math.min(g.slaHours, 24)), 0) / grievances.length).toFixed(1)
     : '0';
 
-  const recent = [...grievances].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).slice(0, 8);
+  const recent = [...grievances]
+    .filter((g) => (statusFilter === 'all' || g.status === statusFilter)
+      && `${g.title} ${g.ticketCode} ${g.reporterName}`.toLowerCase().includes(query.trim().toLowerCase()))
+    .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).slice(0, 8);
 
   // Department performance (mapped from categories)
   const depts = ([
@@ -56,16 +61,14 @@ export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, opt
 
   const [rangeDays, setRangeDays] = useState<7|14|30>(7);
   // Trend (from recorded grievance timestamps)
-  const dayBuckets: { name: string; Open: number; Progress: number; Resolved: number }[] = [];
+  const dayBuckets: { name: string; Reports: number }[] = [];
   for (let i = rangeDays - 1; i >= 0; i--) {
     const d = new Date(); d.setDate(d.getDate() - i); d.setHours(0,0,0,0);
     const next = new Date(d); next.setDate(next.getDate()+1);
     const inDay = grievances.filter((g) => { const tms = +new Date(g.createdAt); return tms >= +d && tms < +next; });
     dayBuckets.push({
       name: d.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: '2-digit', month: 'short' }),
-      Open: inDay.filter((g) => g.status === 'open').length,
-      Progress: inDay.filter((g) => g.status === 'clustered' || g.status === 'dispatched').length,
-      Resolved: inDay.filter((g) => g.status === 'resolved').length,
+      Reports: inDay.length,
     });
   }
 
@@ -81,11 +84,11 @@ export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, opt
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-2xl font-bold text-[#202938]">{lang === 'hi' ? 'नागरिक सेवा डैशबोर्ड' : 'Citizen Services Dashboard'}</h2>
-            <p className="mt-1 text-sm text-[#737D89]">{lang === 'hi' ? `${city.nameHi} — नागरिक शिकायतों और सेवाओं की वास्तविक समय निगरानी` : `${city.name} — real-time monitoring of citizen queries and services`}</p>
+            <p className="mt-1 text-sm text-[#737D89]">{lang === 'hi' ? `${city.nameHi} — इस डिवाइस पर संग्रहीत शिकायतों का डेमो विश्लेषण` : `${city.name} — dashboard for reports stored on this device`}</p>
           </div>
           <div className="flex items-center gap-3 text-xs text-[#737D89]">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf7ef] px-3 py-1 font-semibold text-[#2f8f57]"><span className="h-2 w-2 rounded-full bg-[#42B86A]" />{lang === 'hi' ? 'लाइव' : 'Live'}</span>
-            <span>{lang === 'hi' ? 'अद्यतन:' : 'Updated:'} {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF4FF] px-3 py-1 font-semibold text-[#0755B5]"><span className="h-2 w-2 rounded-full bg-[#0755B5]" />{lang === 'hi' ? 'स्थानीय डेमो डेटा' : 'Local demo data'}</span>
+            <span>{lang === 'hi' ? 'ब्राउज़र समय:' : 'Browser time:'} {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
           </div>
         </div>
         <div className="mt-5 h-px bg-[#E4E8ED]" />
@@ -94,22 +97,22 @@ export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, opt
           <div className="rounded-xl border border-[#E4E8ED] border-l-4 border-l-[#42B86A] bg-white p-4">
             <div className="flex items-start justify-between"><div className="text-sm font-medium text-[#737D89]">{lang === 'hi' ? 'आज हल की गई शिकायतें' : 'Queries Resolved Today'}</div><div className="rounded-lg bg-[#eaf7ef] p-2 text-[#42B86A]"><CheckCircle2 className="h-4 w-4" /></div></div>
             <div className="mt-3 text-3xl font-bold text-[#202938]">{resolvedToday}</div>
-            <div className="mt-2 text-xs font-medium text-[#42B86A]">▲ {total ? Math.round((resolved/Math.max(1,total))*100) : 0}% {lang === 'hi' ? 'कुल समाधान दर' : 'overall resolution rate'}</div>
+            <div className="mt-2 text-xs font-medium text-[#42B86A]">{total ? Math.round((resolved/Math.max(1,total))*100) : 0}% {lang === 'hi' ? 'कुल समाधान दर · आज का अलग रिकॉर्ड उपलब्ध नहीं' : 'overall resolution · no daily history stored'}</div>
           </div>
           <div className="rounded-xl border border-[#E4E8ED] border-l-4 border-l-[#0755B5] bg-white p-4">
             <div className="flex items-start justify-between"><div className="text-sm font-medium text-[#737D89]">{lang === 'hi' ? 'सक्रिय शिकायतें' : 'Active Queries'}</div><div className="rounded-lg bg-[#eaf2ff] p-2 text-[#0755B5]"><MessageSquare className="h-4 w-4" /></div></div>
             <div className="mt-3 text-3xl font-bold text-[#202938]">{open + inProgress}</div>
-            <div className="mt-2 text-xs font-medium text-[#0755B5]">{lang === 'hi' ? 'औसत प्रतिक्रिया' : 'Avg response'}: {avgResponseHrs} hrs</div>
+            <div className="mt-2 text-xs font-medium text-[#0755B5]">{lang === 'hi' ? 'दर्ज SLA लक्ष्य का औसत' : 'Avg recorded SLA target'}: {avgResponseHrs} hrs</div>
           </div>
           <div className="rounded-xl border border-[#E4E8ED] border-l-4 border-l-[#E99A43] bg-white p-4">
-            <div className="flex items-start justify-between"><div className="text-sm font-medium text-[#737D89]">{lang === 'hi' ? 'एस्केलेटेड मामले' : 'Escalated Cases'}</div><div className="rounded-lg bg-[#fff4e5] p-2 text-[#E99A43]"><AlertTriangle className="h-4 w-4" /></div></div>
+            <div className="flex items-start justify-between"><div className="text-sm font-medium text-[#737D89]">{lang === 'hi' ? 'अनसुलझी उच्च प्राथमिकता' : 'Unresolved high priority'}</div><div className="rounded-lg bg-[#fff4e5] p-2 text-[#E99A43]"><AlertTriangle className="h-4 w-4" /></div></div>
             <div className="mt-3 text-3xl font-bold text-[#202938]">{escalated}</div>
             <div className="mt-2 text-xs font-medium text-[#E99A43]">{lang === 'hi' ? 'ध्यान आवश्यक' : 'Requires attention'}</div>
           </div>
           <div className="rounded-xl border border-[#E4E8ED] border-l-4 border-l-[#7c5ce6] bg-white p-4">
             <div className="flex items-start justify-between"><div className="text-sm font-medium text-[#737D89]">{lang === 'hi' ? 'संतुष्टि दर' : 'Satisfaction Rate'}</div><div className="rounded-lg bg-[#f2efff] p-2 text-[#7c5ce6]"><ThumbsUp className="h-4 w-4" /></div></div>
-            <div className="mt-3 text-3xl font-bold text-[#202938]">{satisfaction}%</div>
-            <div className="mt-2 text-xs font-medium text-[#7c5ce6]">{lang === 'hi' ? 'औसत रेटिंग' : 'Avg rating'}: {(satisfaction/20).toFixed(1)}/5</div>
+            <div className="mt-3 text-3xl font-bold text-[#202938]">—</div>
+            <div className="mt-2 text-xs font-medium text-[#7c5ce6]">{lang === 'hi' ? 'फीडबैक रेटिंग डेटा उपलब्ध नहीं' : 'No citizen rating data collected'}</div>
           </div>
         </div>
       </div>
@@ -120,11 +123,12 @@ export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, opt
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-bold text-[#202938]">{lang === 'hi' ? 'हाल की नागरिक शिकायतें' : 'Recent Citizen Queries'}</h3>
-              <p className="text-xs text-[#737D89]">{lang === 'hi' ? 'लाइव शिकायत फ़ीड' : 'Live incoming requests'}</p>
+              <p className="text-xs text-[#737D89]">{lang === 'hi' ? 'डिवाइस पर सहेजे गए हाल के रिकॉर्ड' : 'Recent records saved on this device'}</p>
             </div>
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#42B86A]"><span className="h-1.5 w-1.5 rounded-full bg-[#42B86A]" />Live</span>
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#737D89]"><span className="h-1.5 w-1.5 rounded-full bg-[#737D89]" />{lang === 'hi' ? 'स्थानीय' : 'Local'}</span>
           </div>
           <div className="mt-4 divide-y divide-[#E4E8ED]">
+            {recent.length === 0 && <p className="py-8 text-center text-sm text-[#737D89]">{lang === 'hi' ? 'इस फ़िल्टर से कोई रिकॉर्ड नहीं मिला।' : 'No reports match these filters.'}</p>}
             {recent.map((g) => (
               <div key={g.id} className="flex items-start gap-3 py-3">
                 <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: STATUS_COLORS[g.status] }} />
@@ -175,15 +179,15 @@ export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, opt
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-sm font-semibold text-[#202938]">{lang === 'hi' ? 'AI सहायक स्थिति' : 'AI Assistant Status'}</div>
-                  <div className="text-2xl font-bold text-[#0755B5]">{total ? Math.round(((total - escalated) / Math.max(1,total)) * 100) : 0}%</div>
+                  <div className="text-2xl font-bold text-[#0755B5]">{total ? Math.round((aiTriaged / total) * 100) : 0}%</div>
                 </div>
                 <p className="mt-1 text-xs leading-5 text-[#5f6f82]">
                   {lang === 'hi'
-                    ? `AI ने ${total} शिकायतों का वर्गीकरण किया, डुप्लिकेट पहचान और प्रूफ-ऑफ-फिक्स सत्यापन में सहायता की।`
-                    : `AI triaged ${total} reports, assisted duplicate detection, and verified proof-of-fix photos automatically.`}
+                    ? `${aiTriaged} में से ${total} रिकॉर्ड में ट्रायेज स्रोत दर्ज है। फोटो सत्यापन अपलोड के बाद अलग से उपलब्ध है।`
+                    : `${aiTriaged} of ${total} records include a triage source. Proof-of-fix checks run only after photo upload.`}
                 </p>
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-white">
-                  <div className="h-full rounded-full bg-[#0755B5]" style={{ width: `${total ? Math.round(((total - escalated) / Math.max(1,total)) * 100) : 0}%` }} />
+                  <div className="h-full rounded-full bg-[#0755B5]" style={{ width: `${total ? Math.round((aiTriaged / total) * 100) : 0}%` }} />
                 </div>
               </div>
             </div>
@@ -196,8 +200,8 @@ export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, opt
         <div className="rounded-2xl border border-[#E4E8ED] bg-white p-5 shadow-sm xl:col-span-2">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-base font-bold text-[#202938]">{lang === 'hi' ? 'कुल शिकायत रुझान' : 'Total Complaints Trend'}</h3>
-              <p className="text-xs text-[#737D89]">{lang === 'hi' ? `पिछले ${rangeDays} दिन (दर्ज रिकॉर्ड के आधार पर)` : `Last ${rangeDays} days (based on recorded reports)`}</p>
+              <h3 className="text-base font-bold text-[#202938]">{lang === 'hi' ? 'दर्ज शिकायतें' : 'Reports Recorded'}</h3>
+              <p className="text-xs text-[#737D89]">{lang === 'hi' ? `पिछले ${rangeDays} दिन · स्थानीय रिकॉर्ड` : `Last ${rangeDays} days · local records only`}</p>
             </div>
             <div className="flex items-center gap-1 rounded-lg border border-[#E4E8ED] bg-[#F5F7FA] p-1">
               {([7,14,30] as const).map((d) => (
@@ -212,9 +216,7 @@ export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, opt
                 <XAxis dataKey="name" tick={{ fontSize: 11, fill: axis }} />
                 <YAxis tick={{ fontSize: 11, fill: axis }} allowDecimals={false} />
                 <Tooltip contentStyle={tooltipStyle} />
-                <Line type="monotone" dataKey="Open" stroke="#DC5555" strokeWidth={2.2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="Progress" stroke="#0755B5" strokeWidth={2.2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="Resolved" stroke="#42B86A" strokeWidth={2.2} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="Reports" name={lang === 'hi' ? 'दर्ज शिकायतें' : 'Reports'} stroke="#0755B5" strokeWidth={2.5} dot={{ r: 3 }} activeDot={{ r: 5 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -242,9 +244,19 @@ export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, opt
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-bold text-[#202938]">{lang === 'hi' ? 'हाल की शिकायतें' : 'Recent Complaints'}</h3>
-              <p className="text-xs text-[#737D89]">{lang === 'hi' ? 'नवीनतम दर्ज रिकॉर्ड' : 'Latest recorded reports'}</p>
+              <p className="text-xs text-[#737D89]">{lang === 'hi' ? 'पंक्ति चुनकर GIS में स्थान खोलें' : 'Select a row to locate it in GIS'}</p>
             </div>
             <span className="text-xs text-[#737D89]">{recent.length} {lang === 'hi' ? 'रिकॉर्ड' : 'records'}</span>
+          </div>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-[#E4E8ED] bg-[#F5F7FA] px-3 text-sm text-[#737D89]">
+              <Search className="h-4 w-4 shrink-0" />
+              <input aria-label={lang === 'hi' ? 'शिकायत खोजें' : 'Search complaints'} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={lang === 'hi' ? 'टिकट, शीर्षक या नागरिक खोजें' : 'Search ticket, title or citizen'} className="min-w-0 flex-1 bg-transparent py-2 text-[#202938] outline-none placeholder:text-[#737D89]" />
+            </label>
+            <select aria-label={lang === 'hi' ? 'स्थिति फ़िल्टर' : 'Filter by status'} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as Grievance['status'] | 'all')} className="rounded-lg border border-[#E4E8ED] bg-white px-3 py-2 text-sm text-[#202938] outline-none focus:border-[#0755B5]">
+              <option value="all">{lang === 'hi' ? 'सभी स्थितियां' : 'All statuses'}</option>
+              {(['open', 'clustered', 'dispatched', 'resolved'] as const).map((status) => <option key={status} value={status}>{t.statuses[status]}</option>)}
+            </select>
           </div>
           <div className="mt-4 overflow-x-auto">
             <table className="min-w-full text-left text-sm">

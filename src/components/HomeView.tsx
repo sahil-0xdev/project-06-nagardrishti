@@ -25,7 +25,7 @@ export function HomeView({ lang, city, grievances, onNavigate, onOpenReport }: H
   };
   const quickServices = [
     { icon: MessageSquareWarning, title: lang === 'hi' ? 'सेवा के लिए आवेदन करें' : 'Apply for a Service', action: () => onOpenReport(), cta: 'APPLY' },
-    { icon: FileSearch, title: lang === 'hi' ? 'आवेदन स्थिति देखें' : 'Check Application Status', action: () => onNavigate('analytics'), cta: 'VIEW' },
+    { icon: FileSearch, title: lang === 'hi' ? 'आवेदन स्थिति देखें' : 'Check Application Status', action: () => document.getElementById('application-status')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), cta: 'VIEW' },
     { icon: MapPinned, title: lang === 'hi' ? 'शिकायत ट्रैक करें' : 'Track Application', action: () => onNavigate('map'), cta: 'TRACK' },
     { icon: ShieldCheck, title: lang === 'hi' ? 'फीडबैक/शिकायत दर्ज करें' : 'Register Feedback/Grievance', action: () => onOpenReport(), cta: 'REGISTER' },
     { icon: Building2, title: lang === 'hi' ? 'अन्य सेवाएं' : 'Miscellaneous Services', action: () => onNavigate('routing'), cta: 'OPEN' },
@@ -75,7 +75,7 @@ export function HomeView({ lang, city, grievances, onNavigate, onOpenReport }: H
             <div className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm">
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { label: lang === 'hi' ? 'GIS निगरानी' : 'GIS Monitoring', value: lang === 'hi' ? 'लाइव' : 'Live', color: '#42B86A' },
+                  { label: lang === 'hi' ? 'GIS निगरानी' : 'GIS Monitoring', value: lang === 'hi' ? 'डेमो' : 'Demo', color: '#42B86A' },
                   { label: lang === 'hi' ? 'AI प्रूफ-ऑफ-फिक्स' : 'AI Proof-of-Fix', value: lang === 'hi' ? 'सक्रिय' : 'Active', color: '#E6B332' },
                   { label: lang === 'hi' ? 'भविष्यवाणी' : 'Predictive AI', value: '24-72h', color: '#5ea8ff' },
                   { label: lang === 'hi' ? 'ऑडिट लेजर' : 'Audit Ledger', value: 'SHA-256', color: '#E99A43' },
@@ -89,9 +89,9 @@ export function HomeView({ lang, city, grievances, onNavigate, onOpenReport }: H
               <div className="mt-4 rounded-xl bg-[#0c2d4d] p-4 ring-1 ring-white/10">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-blue-100">{lang === 'hi' ? 'नागरिक सहायता हेल्पलाइन' : 'Citizen support helpline'}</span>
-                  <span className="inline-flex items-center gap-2 font-semibold text-white"><Phone className="h-4 w-4 text-[#E6B332]" /> 1800-180-5678</span>
+                  <span className="inline-flex items-center gap-2 font-semibold text-white"><Phone className="h-4 w-4 text-[#E6B332]" />{lang === 'hi' ? 'संपर्क विवरण सेट नहीं है' : 'Contact details not configured'}</span>
                 </div>
-                <div className="mt-3 flex items-center gap-2 text-xs text-blue-200"><Clock3 className="h-3.5 w-3.5" />{lang === 'hi' ? 'सोम-शनि 09:00 - 18:00 | आपातकालीन: 24x7' : 'Mon-Sat 09:00 - 18:00 | Emergency: 24x7'}</div>
+                <div className="mt-3 flex items-center gap-2 text-xs text-blue-200"><Clock3 className="h-3.5 w-3.5" />{lang === 'hi' ? 'यह डेमो हेल्पलाइन या आपातकालीन सेवा नहीं है।' : 'Demo only · not an official or emergency helpline.'}</div>
               </div>
             </div>
           </div>
@@ -117,7 +117,7 @@ export function HomeView({ lang, city, grievances, onNavigate, onOpenReport }: H
       </section>
 
       {/* Track application / status */}
-      <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+      <section id="application-status" className="mx-auto scroll-mt-20 max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="rounded-2xl border border-[#E4E8ED] bg-white p-6 shadow-sm">
             <h2 className="text-xl font-bold text-[#202938]">{lang==='hi'?'आवेदन/शिकायत स्थिति जांचें':'Check Application Status'}</h2>
@@ -143,8 +143,7 @@ export function HomeView({ lang, city, grievances, onNavigate, onOpenReport }: H
             <h2 className="text-xl font-bold text-[#202938]">{lang==='hi'?'नागरिक सहायता':'Citizen Assistance'}</h2>
             <p className="mt-1 text-sm text-[#737D89]">{lang==='hi'?'शिकायत दर्ज करें, ट्रैक करें, या फीडबैक दें।':'Report an issue, track status, or share feedback.'}</p>
             <div className="mt-4 space-y-3">
-              <div className="flex items-center justify-between rounded-xl bg-[#F5F7FA] p-4 ring-1 ring-[#E4E8ED]"><div><div className="text-sm font-medium text-[#202938]">{lang==='hi'?'हेल्पलाइन':'Helpline'}</div><div className="text-xs text-[#737D89]">{lang==='hi'?'सोम-शनि 09:00-18:00':'Mon-Sat 09:00-18:00'}</div></div><div className="font-semibold text-[#0755B5]">1800-180-5678</div></div>
-              <div className="flex items-center justify-between rounded-xl bg-[#F5F7FA] p-4 ring-1 ring-[#E4E8ED]"><div><div className="text-sm font-medium text-[#202938]">{lang==='hi'?'ईमेल':'Email'}</div><div className="text-xs text-[#737D89]">{lang==='hi'?'नागरिक सेवा सहायता':'Citizen service support'}</div></div><div className="font-semibold text-[#0755B5]">support@nagardrishti.up.gov.in</div></div>
+              <div className="flex items-center justify-between gap-4 rounded-xl bg-[#F5F7FA] p-4 ring-1 ring-[#E4E8ED]"><div><div className="text-sm font-medium text-[#202938]">{lang==='hi'?'सहायता संपर्क':'Support contact'}</div><div className="text-xs text-[#737D89]">{lang==='hi'?'डेमो कॉन्फ़िगरेशन':'Demo configuration'}</div></div><div className="text-right text-sm font-semibold text-[#737D89]">{lang==='hi'?'उपलब्ध नहीं':'Not configured'}</div></div>
               <button type="button" onClick={onOpenReport} className="inline-flex items-center gap-2 rounded-lg bg-[#E6B332] px-4 py-2.5 text-sm font-semibold text-[#202938] hover:bg-[#f0c24a]">{lang==='hi'?'नई शिकायत दर्ज करें':'Register New Grievance'} <ArrowRight className="h-4 w-4" /></button>
             </div>
           </div>

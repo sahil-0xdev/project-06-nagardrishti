@@ -121,7 +121,7 @@ export const translations: Record<Language, TranslationDict> = {
   en: {
     appName: 'NagarDrishti',
     tagline: 'UP Smart Civic & Waste Telemetry OS',
-    badgeLive: 'LIVE GIS',
+    badgeLive: 'GIS DEMO',
     navHome: 'Home',
     navMap: 'GIS Map',
     navRouting: 'Route Optimizer',
@@ -253,7 +253,7 @@ export const translations: Record<Language, TranslationDict> = {
   hi: {
     appName: 'नगरदृष्टि',
     tagline: 'उ.प्र. स्मार्ट नागरिक व अपशिष्ट टेलीमेट्री ओएस',
-    badgeLive: 'लाइव GIS',
+    badgeLive: 'GIS डेमो',
     navHome: 'होम',
     navMap: 'GIS मानचित्र',
     navRouting: 'रूट ऑप्टिमाइज़र',

@@ -59,9 +59,9 @@ export function Header({
     <>
       <div className="hidden items-center justify-between bg-[#202938] px-4 py-1.5 text-[11px] text-slate-200 sm:flex">
         <div className="flex items-center gap-4">
-          <span>Citizen Support: <span className="font-semibold text-white">1800-180-5678</span></span>
+          <span className="font-medium text-white">NagarDrishti · Civic services demo</span>
           <span className="hidden text-slate-400 md:inline">|</span>
-          <span className="hidden md:inline">support@nagardrishti.up.gov.in</span>
+          <span className="hidden md:inline">Reports are stored in this browser</span>
         </div>
         <div className="text-slate-300">{dateStr}</div>
       </div>
@@ -84,7 +84,7 @@ export function Header({
                 </span>
               </div>
               <p className="hidden truncate text-[11px] text-blue-100 sm:block">
-                Government of Uttar Pradesh | Smart City Mission
+                Citizen reporting · GIS · Operations
               </p>
             </div>
           </div>
