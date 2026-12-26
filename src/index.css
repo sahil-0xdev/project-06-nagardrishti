@@ -5,15 +5,19 @@
 
 @layer base {
   :root {
-    --gov-navy: #0b3c6d;
-    --gov-navy-dark: #072b4f;
-    --gov-saffron: #f59e0b;
-    --gov-green: #138808;
-    --gov-bg: #f4f7fb;
-    --gov-surface: #ffffff;
-    --gov-border: #d7e3ef;
-    --gov-text: #1f2937;
-    --gov-muted: #5b6b7c;
+    --gov-navy: #123B65;
+    --gov-navy-dark: #0c2d4d;
+    --gov-blue: #0755B5;
+    --gov-blue-light: #EAF4FF;
+    --gov-saffron: #E6B332;
+    --gov-green: #42B86A;
+    --gov-danger: #DC5555;
+    --gov-warning: #E99A43;
+    --gov-bg: #F5F7FA;
+    --gov-surface: #FFFFFF;
+    --gov-border: #E4E8ED;
+    --gov-text: #202938;
+    --gov-muted: #737D89;
   }
 
   html,

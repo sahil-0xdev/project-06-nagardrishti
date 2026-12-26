@@ -4,6 +4,7 @@ type TranslationDict = {
   appName: string;
   tagline: string;
   badgeLive: string;
+  navHome: string;
   navMap: string;
   navRouting: string;
   navAnalytics: string;
@@ -121,9 +122,10 @@ export const translations: Record<Language, TranslationDict> = {
     appName: 'NagarDrishti',
     tagline: 'UP Smart Civic & Waste Telemetry OS',
     badgeLive: 'LIVE GIS',
-    navMap: 'GIS Command',
-    navRouting: 'Waste Routing',
-    navAnalytics: 'Telemetry',
+    navHome: 'Home',
+    navMap: 'GIS Map',
+    navRouting: 'Route Optimizer',
+    navAnalytics: 'Analytics',
     navLedger: 'Audit Ledger',
     navPredictive: 'Predictive AI',
     reportIssue: 'Report Issue',
@@ -252,9 +254,10 @@ export const translations: Record<Language, TranslationDict> = {
     appName: 'नगरदृष्टि',
     tagline: 'उ.प्र. स्मार्ट नागरिक व अपशिष्ट टेलीमेट्री ओएस',
     badgeLive: 'लाइव GIS',
-    navMap: 'GIS कमांड',
-    navRouting: 'कचरा रूटिंग',
-    navAnalytics: 'टेलीमेट्री',
+    navHome: 'होम',
+    navMap: 'GIS मानचित्र',
+    navRouting: 'रूट ऑप्टिमाइज़र',
+    navAnalytics: 'विश्लेषण',
     navLedger: 'ऑडिट लेजर',
     navPredictive: 'भविष्यवाणी AI',
     reportIssue: 'शिकायत दर्ज करें',

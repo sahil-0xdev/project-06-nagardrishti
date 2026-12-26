@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Globe,
+  Home,
   Map as MapIcon,
   Moon,
   Plus,
@@ -44,6 +45,7 @@ export function Header({
   const t = translations[lang];
 
   const navItems: { id: ActiveView; label: string; icon: typeof MapIcon; alert?: boolean }[] = [
+    { id: 'home', label: t.navHome, icon: Home },
     { id: 'map', label: t.navMap, icon: MapIcon },
     { id: 'predictive', label: t.navPredictive, icon: Sparkles },
     { id: 'routing', label: t.navRouting, icon: Route },
@@ -54,7 +56,7 @@ export function Header({
   return (
     <>
       <div className="h-1 w-full bg-gradient-to-r from-[#f59e0b] via-white to-[#138808]" />
-      <header className="sticky top-0 z-30 border-b border-[#0a325a] bg-[#0b3c6d] text-white shadow-sm">
+      <header className="sticky top-0 z-30 border-b border-[#0c2d4d] bg-[#123B65] text-white shadow-sm">
         <div className="flex items-center justify-between gap-2 px-3 py-2 sm:px-4 lg:px-5">
           {/* Brand */}
           <div className="flex min-w-0 items-center gap-2.5">
@@ -66,7 +68,7 @@ export function Header({
                 <h1 className="truncate text-sm font-bold tracking-tight text-white sm:text-base">
                   {t.appName}
                 </h1>
-                <span className="hidden shrink-0 items-center gap-1 rounded bg-[#138808] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white sm:inline-flex">
+                <span className="hidden shrink-0 items-center gap-1 rounded bg-[#42B86A] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white sm:inline-flex">
                   <span className="h-1.5 w-1.5 rounded-full bg-white" />
                   {t.badgeLive}
                 </span>
@@ -78,7 +80,7 @@ export function Header({
           </div>
 
           {/* Center Nav (tablet & desktop) */}
-          <nav className="no-scrollbar hidden min-w-0 items-center gap-1 overflow-x-auto rounded-md bg-[#072b4f] p-1 md:flex ring-1 ring-white/10">
+          <nav className="no-scrollbar hidden min-w-0 items-center gap-1 overflow-x-auto rounded-md bg-[#0c2d4d] p-1 md:flex ring-1 ring-white/10">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeView === item.id;
@@ -89,7 +91,7 @@ export function Header({
                   onClick={() => onViewChange(item.id)}
                   className={`relative flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                     active
-                      ? 'bg-white text-[#0b3c6d] shadow-sm'
+                      ? 'bg-white text-[#123B65] shadow-sm'
                       : 'text-blue-100 hover:bg-white/10 hover:text-white'
                   }`}
                 >
@@ -109,7 +111,7 @@ export function Header({
               aria-label="Select Uttar Pradesh City"
               value={cityId}
               onChange={(e) => onCityChange(e.target.value as CityId)}
-              className="max-w-[104px] truncate rounded border border-white/30 bg-white/10 px-2 py-2 text-xs font-medium text-white outline-none focus:border-[#f59e0b] sm:max-w-none sm:px-2.5 [&>option]:text-slate-900"
+              className="max-w-[104px] truncate rounded border border-white/30 bg-white/10 px-2 py-2 text-xs font-medium text-white outline-none focus:border-[#E6B332] sm:max-w-none sm:px-2.5 [&>option]:text-slate-900"
             >
               {CITY_ORDER.map((id) => (
                 <option key={id} value={id}>
@@ -151,7 +153,7 @@ export function Header({
               type="button"
               onClick={onOpenReport}
               aria-label={t.reportIssue}
-              className="flex h-9 items-center justify-center gap-1 rounded bg-[#f59e0b] px-2.5 text-xs font-semibold text-[#1f2937] shadow-sm transition hover:bg-[#fbbf24] active:scale-[0.98] sm:px-3"
+              className="flex h-9 items-center justify-center gap-1 rounded bg-[#E6B332] px-2.5 text-xs font-semibold text-[#1f2937] shadow-sm transition hover:bg-[#f0c24a] active:scale-[0.98] sm:px-3"
             >
               <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
               <span className="hidden sm:inline">{t.reportIssue}</span>
@@ -161,7 +163,7 @@ export function Header({
       </header>
 
       {/* Thumb-friendly bottom navigation for phones */}
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-300 bg-white md:hidden dark:border-slate-800 dark:bg-slate-950">
+      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-slate-300 bg-white md:hidden dark:border-slate-800 dark:bg-slate-950">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = activeView === item.id;
@@ -172,12 +174,12 @@ export function Header({
               onClick={() => onViewChange(item.id)}
               className={`relative flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-2 text-[10px] font-medium transition ${
                 active
-                  ? 'text-[#0b3c6d] dark:text-[#138808]'
+                  ? 'text-[#123B65] dark:text-[#138808]'
                   : 'text-slate-500 dark:text-slate-400'
               }`}
             >
               {active && (
-                <span className="absolute inset-x-4 top-0 h-0.5 rounded-b-full bg-[#f59e0b]" />
+                <span className="absolute inset-x-4 top-0 h-0.5 rounded-b-full bg-[#E6B332]" />
               )}
               <Icon className="h-4 w-4 shrink-0" />
               <span className="w-full truncate text-center">{item.label}</span>

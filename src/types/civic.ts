@@ -14,7 +14,7 @@ export type GrievanceStatus = 'open' | 'clustered' | 'dispatched' | 'resolved';
 
 export type SeverityLevel = 1 | 2 | 3 | 4 | 5;
 
-export type ActiveView = 'map' | 'routing' | 'analytics' | 'ledger' | 'predictive';
+export type ActiveView = 'home' | 'map' | 'routing' | 'analytics' | 'ledger' | 'predictive';
 
 export interface LatLng {
   lat: number;

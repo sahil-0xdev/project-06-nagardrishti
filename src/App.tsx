@@ -12,6 +12,7 @@ import { forecastCityRisk } from './algorithms/predictive';
 import { verifyProofOfFix } from './algorithms/proofOfFix';
 import { optimizeCityWasteRoutes } from './algorithms/vrpSolver';
 import { AnalyticsView } from './components/AnalyticsView';
+import { HomeView } from './components/HomeView';
 import { AuditLedgerView } from './components/AuditLedgerView';
 import { Header } from './components/Header';
 import { MapCanvas } from './components/MapCanvas';
@@ -90,7 +91,7 @@ function emptyGrievanceMap(): Record<CityId, Grievance[]> {
 
 export default function App() {
   const [cityId, setCityId] = useState<CityId>('lucknow');
-  const [activeView, setActiveView] = useState<ActiveView>('map');
+  const [activeView, setActiveView] = useState<ActiveView>('home');
   const [lang, setLang] = useState<Language>('en');
   const [darkMode, setDarkMode] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(
@@ -600,6 +601,15 @@ export default function App() {
 
       {/* Main Content */}
       <main className="relative flex-1 overflow-hidden">
+        {activeView === 'home' && (
+          <HomeView
+            lang={lang}
+            city={city}
+            grievances={cityGrievances}
+            onNavigate={(v) => { setActiveView(v); if (v !== 'map') setPickMode(false); }}
+            onOpenReport={() => { setReportOpen(true); setPickMode(false); }}
+          />
+        )}
         {activeView === 'map' && (
           <div className="relative flex h-full w-full">
             {/* Mobile backdrop behind the slide-over sidebar */}
