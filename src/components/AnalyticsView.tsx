@@ -1,4 +1,5 @@
 import { Activity, AlertTriangle, Bot, CheckCircle2, Clock3, MessageSquare, ThumbsUp } from 'lucide-react';
+import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { CATEGORY_COLORS, translations } from '../i18n/translations';
 import type { CityDataset, CityOptimizationSummary, Grievance, GrievanceCategory, Language } from '../types/civic';
@@ -53,9 +54,10 @@ export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, opt
   for (const g of grievances) catCounts.set(g.category, (catCounts.get(g.category) ?? 0) + 1);
   const categoryData = [...catCounts.entries()].map(([cat, count]) => ({ name: t.categories[cat], count, fill: CATEGORY_COLORS[cat] }));
 
-  // Trend (realistic from createdAt buckets over last 7 days)
+  const [rangeDays, setRangeDays] = useState<7|14|30>(7);
+  // Trend (from recorded grievance timestamps)
   const dayBuckets: { name: string; Open: number; Progress: number; Resolved: number }[] = [];
-  for (let i = 6; i >= 0; i--) {
+  for (let i = rangeDays - 1; i >= 0; i--) {
     const d = new Date(); d.setDate(d.getDate() - i); d.setHours(0,0,0,0);
     const next = new Date(d); next.setDate(next.getDate()+1);
     const inDay = grievances.filter((g) => { const tms = +new Date(g.createdAt); return tms >= +d && tms < +next; });
@@ -195,9 +197,13 @@ export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, opt
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-bold text-[#202938]">{lang === 'hi' ? 'कुल शिकायत रुझान' : 'Total Complaints Trend'}</h3>
-              <p className="text-xs text-[#737D89]">{lang === 'hi' ? 'पिछले 7 दिन (दर्ज रिकॉर्ड के आधार पर)' : 'Last 7 days (based on recorded reports)'}</p>
+              <p className="text-xs text-[#737D89]">{lang === 'hi' ? `पिछले ${rangeDays} दिन (दर्ज रिकॉर्ड के आधार पर)` : `Last ${rangeDays} days (based on recorded reports)`}</p>
             </div>
-            <span className="rounded-lg border border-[#E4E8ED] bg-[#F5F7FA] px-3 py-1.5 text-xs text-[#737D89]">Last 7 days</span>
+            <div className="flex items-center gap-1 rounded-lg border border-[#E4E8ED] bg-[#F5F7FA] p-1">
+              {([7,14,30] as const).map((d) => (
+                <button key={d} type="button" onClick={()=>setRangeDays(d)} className={`rounded-md px-2.5 py-1 text-xs font-medium ${rangeDays===d?'bg-white text-[#0755B5] shadow-sm ring-1 ring-[#E4E8ED]':'text-[#737D89]'}`}>{d}d</button>
+              ))}
+            </div>
           </div>
           <div className="mt-4 h-72">
             <ResponsiveContainer width="100%" height="100%">
