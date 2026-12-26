@@ -1,4 +1,5 @@
-import { ArrowRight, Building2, Clock3, FileSearch, MapPinned, MessageSquareWarning, Phone, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Building2, Clock3, FileSearch, MapPinned, MessageSquareWarning, Phone, Search, ShieldCheck } from 'lucide-react';
 import { translations } from '../i18n/translations';
 import type { ActiveView, CityDataset, Grievance, Language } from '../types/civic';
 
@@ -12,8 +13,16 @@ interface HomeViewProps {
 
 export function HomeView({ lang, city, grievances, onNavigate, onOpenReport }: HomeViewProps) {
   const t = translations[lang];
+  const [query, setQuery] = useState('');
+  const [result, setResult] = useState<Grievance | null | 'notfound'>(null);
   const openCount = grievances.filter((g) => g.status !== 'resolved').length;
   const resolvedCount = grievances.filter((g) => g.status === 'resolved').length;
+  const lookup = () => {
+    const q = query.trim().toLowerCase();
+    if (!q) return;
+    const found = grievances.find((g) => g.ticketCode.toLowerCase() === q || g.title.toLowerCase().includes(q));
+    setResult(found ?? 'notfound');
+  };
   const quickServices = [
     { icon: MessageSquareWarning, title: lang === 'hi' ? 'सेवा के लिए आवेदन करें' : 'Apply for a Service', action: () => onOpenReport(), cta: 'APPLY' },
     { icon: FileSearch, title: lang === 'hi' ? 'आवेदन स्थिति देखें' : 'Check Application Status', action: () => onNavigate('analytics'), cta: 'VIEW' },
@@ -104,6 +113,41 @@ export function HomeView({ lang, city, grievances, onNavigate, onOpenReport }: H
               </button>
             );
           })}
+        </div>
+      </section>
+
+      {/* Track application / status */}
+      <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div className="rounded-2xl border border-[#E4E8ED] bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-bold text-[#202938]">{lang==='hi'?'आवेदन/शिकायत स्थिति जांचें':'Check Application Status'}</h2>
+            <p className="mt-1 text-sm text-[#737D89]">{lang==='hi'?'टिकट कोड दर्ज करें (जैसे ND-LUC-1101)।':'Enter ticket code (e.g. ND-LUC-1101).'}</p>
+            <div className="mt-4 flex gap-2">
+              <input value={query} onChange={(e)=>setQuery(e.target.value)} onKeyDown={(e)=>e.key==='Enter'&&lookup()} placeholder={lang==='hi'?'टिकट कोड...':'Ticket code...'} className="min-w-0 flex-1 rounded-lg border border-[#E4E8ED] bg-[#F5F7FA] px-3 py-2.5 text-sm text-[#202938] outline-none focus:border-[#0755B5]" />
+              <button type="button" onClick={lookup} className="inline-flex items-center gap-2 rounded-lg bg-[#0755B5] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0a63d1]"><Search className="h-4 w-4" />{lang==='hi'?'खोजें':'Track'}</button>
+            </div>
+            {result === 'notfound' && <div className="mt-4 rounded-lg border border-[#fdebec] bg-[#fff8f8] p-3 text-sm text-[#DC5555]">{lang==='hi'?'कोई रिकॉर्ड नहीं मिला।':'No record found for this ticket.'}</div>}
+            {result && result !== 'notfound' && (
+              <div className="mt-4 rounded-xl border border-[#E4E8ED] bg-[#F5F7FA] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-mono text-xs font-semibold text-[#0755B5]">{result.ticketCode}</div>
+                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${result.status==='resolved'?'bg-[#eaf7ef] text-[#2f8f57]':result.status==='open'?'bg-[#fdebec] text-[#DC5555]':'bg-[#fff4e5] text-[#c97a1a]'}`}>{t.statuses[result.status]}</span>
+                </div>
+                <div className="mt-2 text-sm font-semibold text-[#202938]">{result.title}</div>
+                <div className="mt-1 text-xs text-[#737D89]">{t.categories[result.category]} · {result.locationHint}</div>
+                <button type="button" onClick={()=>onNavigate('map')} className="mt-3 text-sm font-semibold text-[#0755B5] hover:underline">{lang==='hi'?'मानचित्र पर देखें →':'View on map →'}</button>
+              </div>
+            )}
+          </div>
+          <div className="rounded-2xl border border-[#E4E8ED] bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-bold text-[#202938]">{lang==='hi'?'नागरिक सहायता':'Citizen Assistance'}</h2>
+            <p className="mt-1 text-sm text-[#737D89]">{lang==='hi'?'शिकायत दर्ज करें, ट्रैक करें, या फीडबैक दें।':'Report an issue, track status, or share feedback.'}</p>
+            <div className="mt-4 space-y-3">
+              <div className="flex items-center justify-between rounded-xl bg-[#F5F7FA] p-4 ring-1 ring-[#E4E8ED]"><div><div className="text-sm font-medium text-[#202938]">{lang==='hi'?'हेल्पलाइन':'Helpline'}</div><div className="text-xs text-[#737D89]">{lang==='hi'?'सोम-शनि 09:00-18:00':'Mon-Sat 09:00-18:00'}</div></div><div className="font-semibold text-[#0755B5]">1800-180-5678</div></div>
+              <div className="flex items-center justify-between rounded-xl bg-[#F5F7FA] p-4 ring-1 ring-[#E4E8ED]"><div><div className="text-sm font-medium text-[#202938]">{lang==='hi'?'ईमेल':'Email'}</div><div className="text-xs text-[#737D89]">{lang==='hi'?'नागरिक सेवा सहायता':'Citizen service support'}</div></div><div className="font-semibold text-[#0755B5]">support@nagardrishti.up.gov.in</div></div>
+              <button type="button" onClick={onOpenReport} className="inline-flex items-center gap-2 rounded-lg bg-[#E6B332] px-4 py-2.5 text-sm font-semibold text-[#202938] hover:bg-[#f0c24a]">{lang==='hi'?'नई शिकायत दर्ज करें':'Register New Grievance'} <ArrowRight className="h-4 w-4" /></button>
+            </div>
+          </div>
         </div>
       </section>
 
