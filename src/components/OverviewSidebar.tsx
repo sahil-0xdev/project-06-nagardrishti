@@ -13,6 +13,7 @@ import {
   ThumbsUp,
   X,
 } from 'lucide-react';
+import { useState } from 'react';
 import { formatRelativeHours, isSlaBreachedOrAtRisk } from '../algorithms/geo';
 import { CATEGORY_COLORS, SEVERITY_COLORS, translations } from '../i18n/translations';
 import type {
@@ -101,6 +102,8 @@ export function OverviewSidebar({
   onCitizenConfirm,
 }: OverviewSidebarProps) {
   const t = translations[lang];
+  const [wardQuery, setWardQuery] = useState('');
+  const [wardSort, setWardSort] = useState<'score'|'open'|'name'>('score');
   const openCount = grievances.filter((g) => g.status !== 'resolved').length;
   const slaRiskCount = grievances.filter(
     (g) => g.status !== 'resolved' && isSlaBreachedOrAtRisk(g.createdAt, g.slaHours),
@@ -221,27 +224,58 @@ export function OverviewSidebar({
         </section>
 
         {/* Wards (GIS) */}
-        {city?.wards && (
+        {city?.wards && (() => {
+          const wardRows = city.wards.map((w) => {
+            const items = grievances.filter((g) => g.wardId === w.id);
+            const open = items.filter((g) => g.status !== 'resolved').length;
+            const avgSev = items.length ? items.reduce((a,g)=>a+g.severity,0)/items.length : 0;
+            const score = Math.min(100, Math.round(avgSev*12 + open*4));
+            return { ...w, open, score };
+          });
+          const critical = wardRows.filter((w)=>w.score>=70).length;
+          const elevated = wardRows.filter((w)=>w.score>=40 && w.score<70).length;
+          const watch = wardRows.filter((w)=>w.score<40).length;
+          const q = wardQuery.trim().toLowerCase();
+          const filtered = wardRows
+            .filter((w)=> !q || (lang==='hi'?w.nameHi:w.name).toLowerCase().includes(q) || w.name.toLowerCase().includes(q))
+            .sort((a,b)=> wardSort==='open' ? b.open-a.open || b.score-a.score : wardSort==='score' ? b.score-a.score : (lang==='hi'?a.nameHi:a.nameHi).localeCompare(lang==='hi'?b.nameHi:b.name));
+          return (
           <section>
             <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#737D89]">
               <span>{lang === 'hi' ? 'वार्ड' : 'Wards'}</span>
               <span className="font-normal normal-case text-[#737D89]">{city.wards.length}</span>
             </div>
-            <div className="max-h-40 space-y-1 overflow-y-auto pr-1">
-              {city.wards.map((w) => {
-                const count = grievances.filter((g) => g.wardId === w.id && g.status !== 'resolved').length;
+            <div className="mb-2 flex flex-wrap gap-1.5 text-[10px]">
+              <span className="rounded-full bg-[#fdebec] px-2 py-0.5 font-semibold text-[#DC5555]">Critical {critical}</span>
+              <span className="rounded-full bg-[#fff4e5] px-2 py-0.5 font-semibold text-[#c97a1a]">Elevated {elevated}</span>
+              <span className="rounded-full bg-[#eaf7ef] px-2 py-0.5 font-semibold text-[#2f8f57]">Watch {watch}</span>
+            </div>
+            <div className="mb-2 flex gap-1.5">
+              <input value={wardQuery} onChange={(e)=>setWardQuery(e.target.value)} placeholder={lang==='hi'?'वार्ड खोजें...':'Search ward...'} className="min-w-0 flex-1 rounded-lg border border-[#E4E8ED] bg-white px-2 py-1.5 text-[11px] text-[#202938] outline-none focus:border-[#0755B5]" />
+              <select value={wardSort} onChange={(e)=>setWardSort(e.target.value as 'score'|'open'|'name')} className="rounded-lg border border-[#E4E8ED] bg-white px-2 py-1.5 text-[11px] text-[#202938]">
+                <option value="score">Anomaly</option>
+                <option value="open">Volume</option>
+                <option value="name">A–Z</option>
+              </select>
+            </div>
+            <div className="max-h-44 space-y-1 overflow-y-auto pr-1">
+              {filtered.map((w) => {
                 const active = selectedWardId === w.id;
                 return (
                   <button key={w.id} type="button" onClick={() => onSelectWard?.(w.id)}
                     className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-[11px] transition ${active ? 'bg-[#EAF4FF] text-[#0755B5] ring-1 ring-[#0755B5]/20' : 'bg-[#F5F7FA] text-[#202938] hover:bg-[#eef3f8]'}`}>
-                    <span className="truncate font-medium">{lang === 'hi' ? w.nameHi : w.name}</span>
-                    <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${count>0 ? 'bg-[#fff4e5] text-[#c97a1a]' : 'bg-white text-[#737D89] ring-1 ring-[#E4E8ED]'}`}>{count}</span>
+                    <div className="min-w-0">
+                      <div className="truncate font-medium">{lang === 'hi' ? w.nameHi : w.name}</div>
+                      <div className="mt-0.5 text-[10px] text-[#737D89]">{lang==='hi'?'स्कोर':'Score'} {w.score} · {lang==='hi'?'खुले':'Open'} {w.open}</div>
+                    </div>
+                    <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${w.score>=70 ? 'bg-[#fdebec] text-[#DC5555]' : w.score>=40 ? 'bg-[#fff4e5] text-[#c97a1a]' : 'bg-[#eaf7ef] text-[#2f8f57]'}`}>{w.open}</span>
                   </button>
                 );
               })}
             </div>
           </section>
-        )}
+          );
+        })()}
 
         {/* Filters */}
         <section className="grid grid-cols-2 gap-2">

@@ -614,7 +614,7 @@ export default function App() {
           />
         )}
         {activeView === 'map' && (
-          <div className="relative flex h-full w-full">
+          <div className="relative flex h-full w-full flex-col overflow-y-auto xl:flex-row xl:overflow-hidden">
             {/* Mobile backdrop behind the slide-over sidebar */}
             {sidebarOpen && (
               <button
@@ -627,7 +627,7 @@ export default function App() {
 
             {/* Collapsible Sidebar */}
             <div
-              className={`absolute inset-y-0 left-0 z-[500] w-[min(88vw,340px)] shadow-2xl transition-transform duration-200 md:static md:w-[290px] md:shadow-none lg:w-[320px] xl:w-[340px] ${
+              className={`absolute inset-y-0 left-0 z-[500] w-[min(88vw,340px)] shadow-2xl transition-transform duration-200 md:static md:w-[290px] md:shadow-none lg:w-[320px] xl:w-[340px] xl:shrink-0 ${
                 sidebarOpen ? 'translate-x-0' : '-translate-x-full md:hidden'
               }`}
             >
@@ -673,7 +673,7 @@ export default function App() {
               />
             </div>
 
-            <div className="relative flex h-full min-w-0 flex-1 flex-col">
+            <div className="relative flex min-h-[58vh] min-w-0 flex-1 flex-col xl:h-full xl:min-h-0">
               {/* GIS stats bar */}
               <div className="hidden border-b border-[#E4E8ED] bg-white px-4 py-2 lg:flex items-center gap-4 text-xs">
                 <div className="flex items-center gap-2 pr-4 border-r border-[#E4E8ED]">
