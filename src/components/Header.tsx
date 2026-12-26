@@ -53,7 +53,8 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b-4 border-[#f59e0b] bg-[#0b3c6d] text-white shadow-sm">
+      <div className="h-1 w-full bg-gradient-to-r from-[#f59e0b] via-white to-[#138808]" />
+      <header className="sticky top-0 z-30 border-b border-[#0a325a] bg-[#0b3c6d] text-white shadow-sm">
         <div className="flex items-center justify-between gap-2 px-3 py-2 sm:px-4 lg:px-5">
           {/* Brand */}
           <div className="flex min-w-0 items-center gap-2.5">

@@ -357,16 +357,25 @@ export function OverviewSidebar({
                         {g.upvotes}
                       </button>
                       {g.status !== 'resolved' ? (
-                        <label
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex cursor-pointer items-center gap-0.5 rounded bg-[#0b3c6d]/10 px-2 py-1 font-medium text-[#0b3c6d] hover:bg-[#0b3c6d]/20 dark:text-[#7dd3a8]"
-                          title={t.verifyFix}
-                        >
-                          <Camera className="h-2.5 w-2.5" />
-                          <span className="hidden sm:inline">{t.verifyFix}</span>
-                          <input type="file" accept="image/*" capture="environment" className="hidden"
-                            onChange={(e) => { const f = e.target.files?.[0]; if (f) onUploadAfterPhoto(g.id, f); e.currentTarget.value=''; }} />
-                        </label>
+                        <>
+                          <label
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex cursor-pointer items-center gap-0.5 rounded bg-[#0b3c6d]/10 px-2 py-1 font-medium text-[#0b3c6d] hover:bg-[#0b3c6d]/20 dark:text-[#7dd3a8]"
+                            title={t.verifyFix}
+                          >
+                            <Camera className="h-2.5 w-2.5" />
+                            <span className="hidden sm:inline">{t.verifyFix}</span>
+                            <input type="file" accept="image/*" capture="environment" className="hidden"
+                              onChange={(e) => { const f = e.target.files?.[0]; if (f) onUploadAfterPhoto(g.id, f); e.currentTarget.value=''; }} />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); _onResolveGrievance(g.id); }}
+                            className="rounded bg-[#138808]/10 px-2 py-1 font-medium text-[#138808] hover:bg-[#138808]/20"
+                          >
+                            {t.markResolved}
+                          </button>
+                        </>
                       ) : (
                         <span className="rounded bg-[#0b3c6d]/10 px-1.5 py-0.5 font-semibold text-[#0b3c6d] dark:text-[#7dd3a8]">
                           {t.statuses.resolved}
