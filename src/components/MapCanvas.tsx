@@ -203,7 +203,7 @@ export function MapCanvas({
     }
 
     // Predictive risk zones (future 24-72h)
-    if (layers.hotspots && riskZones.length > 0) {
+    if (layers.riskZones && riskZones.length > 0) {
       const riskColor: Record<string, string> = { low: '#10b981', medium: '#f59e0b', high: '#f97316', critical: '#ef4444' };
       for (const rz of riskZones) {
         const col = riskColor[rz.riskLevel] || '#f59e0b';
@@ -303,7 +303,7 @@ export function MapCanvas({
           .addTo(group);
       }
     }
-  }, [city, grievances, bins, hotspots, layers.hotspots, layers.bins, layers.grievances, darkMode, lang, riskZones]);
+  }, [city, grievances, bins, hotspots, layers.hotspots, layers.bins, layers.grievances, layers.riskZones, darkMode, lang, riskZones]);
 
   // Render optimized 2-opt route polylines
   useEffect(() => {

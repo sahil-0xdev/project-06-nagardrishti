@@ -120,6 +120,7 @@ export default function App() {
     bins: true,
     routes: true,
     drone: true,
+    riskZones: true,
   });
 
   const [sim, setSim] = useState<SimulationState>({
@@ -437,7 +438,7 @@ export default function App() {
     showToast(`✅ ${grievance.ticketCode}: ${t.citizenConfirmed}`);
   };
 
-  const handlePreDeploy = async (zone: PredictiveRiskZone) => {
+  const handlePreDeploy = async (zone: PredictiveRiskZone, opts?: { silent?: boolean }) => {
     const activeChain = originalLedgerBackup ?? ledger;
     let nextLedger = await appendAuditBlock(activeChain, {
       action: 'RISK_PREDICTED',
@@ -456,8 +457,11 @@ export default function App() {
     setLedger(nextLedger);
     setOriginalLedgerBackup(null);
     saveStoredLedger(nextLedger);
-    setActiveView('ledger');
-    showToast(`🚨 Preventive action logged for ${zone.wardName} (risk ${zone.riskScore}/100)`);
+    if (!opts?.silent) {
+      setActiveView('ledger');
+      showToast(`🚨 Preventive action logged for ${zone.wardName} (risk ${zone.riskScore}/100)`);
+    }
+    return nextLedger;
   };
 
   const handleResolveGrievance = async (id: string) => {
@@ -700,7 +704,9 @@ export default function App() {
               onPreDeployAll={async () => {
                 const high = riskForecast.zones.filter(z => z.riskLevel === 'high' || z.riskLevel === 'critical');
                 if (high.length === 0) { showToast('No high/critical risk zones right now.'); return; }
-                for (const z of high) { await handlePreDeploy(z); }
+                for (const z of high) { await handlePreDeploy(z, { silent: true }); }
+                setActiveView('ledger');
+                showToast(`🚨 Preventive actions logged for ${high.length} high-risk zones.`);
               }}
             />
           </div>

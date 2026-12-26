@@ -31,6 +31,7 @@ export interface MapLayerVisibility {
   bins: boolean;
   routes: boolean;
   drone: boolean;
+  riskZones: boolean;
 }
 
 interface OverviewSidebarProps {
@@ -190,6 +191,7 @@ export function OverviewSidebar({
             {(
               [
                 ['hotspots', t.layerHotspots],
+                ['riskZones', lang === 'hi' ? 'जोखिम क्षेत्र' : 'Risk Zones'],
                 ['grievances', t.layerGrievances],
                 ['bins', t.layerBins],
                 ['routes', t.layerRoutes],
