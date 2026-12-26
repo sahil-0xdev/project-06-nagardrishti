@@ -35,6 +35,12 @@ function pathDistanceKm(origin: LatLng, tasks: CandidateTask[], destination: Lat
   return dist;
 }
 
+function sameStopSet(a: CandidateTask[], b: CandidateTask[]): boolean {
+  if (a.length !== b.length) return false;
+  const ids = new Set(a.map((task) => task.id));
+  return ids.size === a.length && b.every((task) => ids.has(task.id));
+}
+
 /**
  * Nearest-Neighbor route construction followed by exhaustive 2-opt local search
  * to eliminate crossing edges and minimize total urban travel distance.
@@ -101,7 +107,7 @@ function solveSingleTruckRoute(
 /**
  * Computes a full multi-truck capacity-aware Vehicle Routing Problem (VRP) plan
  * over high-fill IoT bins and DBSCAN-detected grievance hotspots.
- * Compares against a naive unoptimized intake order to quantify real savings.
+ * Compares baseline and optimized route orderings over the same assigned stops.
  */
 export function optimizeCityWasteRoutes(
   city: CityDataset,
@@ -141,21 +147,16 @@ export function optimizeCityWasteRoutes(
     }
   }
 
-  // Deterministic pseudo-naive baseline ordering (simulates unsorted ward-by-ward dispatch)
-  const naiveTasks = [...tasks].sort((a, b) => a.id.localeCompare(b.id));
-
   // Assign tasks to fleet vehicles respecting capacity via priority-weighted angle/sweep + load balance
   const depot = city.depots.find((d) => d.type === 'depot') ?? city.depots[0];
   const transfer = city.depots.find((d) => d.type === 'transfer_station') ?? depot;
 
   const assignments = new Map<string, CandidateTask[]>();
   const loads = new Map<string, number>();
-  const naiveAssignments = new Map<string, CandidateTask[]>();
 
   for (const truck of city.fleet) {
     assignments.set(truck.id, []);
     loads.set(truck.id, 0);
-    naiveAssignments.set(truck.id, []);
   }
 
   // Polar sweep around depot partitions tasks spatially across trucks for clean non-overlapping sectors
@@ -183,12 +184,6 @@ export function optimizeCityWasteRoutes(
     loads.set(chosenTruck.id, (loads.get(chosenTruck.id) ?? 0) + task.demandKg);
   });
 
-  // Naive round-robin baseline for apples-to-apples distance comparison
-  naiveTasks.forEach((task, idx) => {
-    const truck = city.fleet[idx % Math.max(1, fleetCount)];
-    naiveAssignments.get(truck.id)?.push(task);
-  });
-
   let totalBaselineKm = 0;
   let totalOptimizedKm = 0;
   let totalSwaps = 0;
@@ -196,16 +191,21 @@ export function optimizeCityWasteRoutes(
 
   const routes: TruckRoutePlan[] = city.fleet.map((truck, idx) => {
     const assigned = assignments.get(truck.id) ?? [];
-    const naiveList = naiveAssignments.get(truck.id) ?? [];
+    // Keep the stop assignment fixed so baseline and optimized distances are comparable.
+    const naiveList = [...assigned].sort((a, b) => a.id.localeCompare(b.id));
     const baselineDist = pathDistanceKm(depot.coords, naiveList, transfer.coords);
 
-    const { ordered, swaps } = solveSingleTruckRoute(depot.coords, assigned, transfer.coords);
+    const solution = solveSingleTruckRoute(depot.coords, assigned, transfer.coords);
+    const stopSetMatched = sameStopSet(naiveList, solution.ordered);
+    const solutionDist = pathDistanceKm(depot.coords, solution.ordered, transfer.coords);
+    const useSolution = stopSetMatched && solutionDist <= baselineDist;
+    const ordered = useSolution ? solution.ordered : naiveList;
+    const swaps = useSolution ? solution.swaps : 0;
     totalSwaps += swaps;
     servicedStops += ordered.length;
 
     const optimizedDist = pathDistanceKm(depot.coords, ordered, transfer.coords);
-    const effectiveBaseline = Math.max(baselineDist, optimizedDist);
-    const savedKm = Math.max(0, effectiveBaseline - optimizedDist);
+    const savedKm = Math.max(0, baselineDist - optimizedDist);
 
     const stops: RouteStop[] = [];
     let cumLoad = 0;
@@ -255,7 +255,7 @@ export function optimizeCityWasteRoutes(
     });
 
     const { geometry, cumDistKm } = buildSmoothRouteGeometry(stops.map((s) => s.coords));
-    totalBaselineKm += effectiveBaseline;
+    totalBaselineKm += baselineDist;
     totalOptimizedKm += optimizedDist;
 
     const fuelMultiplier = truck.fuelType === 'EV' ? 0.35 : truck.fuelType === 'CNG' ? 0.72 : 1;
@@ -266,11 +266,12 @@ export function optimizeCityWasteRoutes(
       truck,
       color: ROUTE_COLORS[idx % ROUTE_COLORS.length],
       stops,
-      baselineDistanceKm: Number(effectiveBaseline.toFixed(2)),
+      baselineDistanceKm: Number(baselineDist.toFixed(2)),
       optimizedDistanceKm: Number(optimizedDist.toFixed(2)),
+      stopSetMatched,
       distanceSavedKm: Number(savedKm.toFixed(2)),
       distanceSavedPercent:
-        effectiveBaseline > 0 ? Math.round((savedKm / effectiveBaseline) * 100) : 0,
+        baselineDist > 0 ? Math.round((savedKm / baselineDist) * 100) : 0,
       totalLoadKg: cumLoad,
       utilizationPercent: Math.min(100, Math.round((cumLoad / truck.capacityKg) * 100)),
       estimatedMinutes: Math.round(cumMinutes),

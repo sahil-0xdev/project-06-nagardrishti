@@ -36,7 +36,7 @@ export function HomeView({ lang, city, grievances, onNavigate, onOpenReport }: H
     { title: t.categories.waterlogging, desc: lang === 'hi' ? 'जलभराव और निकासी समस्या रिपोर्ट करें।' : 'Report waterlogging and drainage overflow.', view: 'predictive' as ActiveView },
     { title: t.categories.pothole, desc: lang === 'hi' ? 'सड़क/गड्ढा मरम्मत अनुरोध भेजें।' : 'Submit road and pothole repair requests.', view: 'map' as ActiveView },
     { title: t.categories.streetlight, desc: lang === 'hi' ? 'स्ट्रीटलाइट खराबी की सूचना दें।' : 'Report non-working streetlights.', view: 'map' as ActiveView },
-    { title: lang === 'hi' ? 'AI प्रूफ-ऑफ-फिक्स' : 'AI Proof of Fix', desc: lang === 'hi' ? 'पहले/बाद फोटो से मरम्मत सत्यापन।' : 'Verify repairs with before/after photo evidence.', view: 'analytics' as ActiveView },
+    { title: lang === 'hi' ? 'फोटो जांच' : 'Photo check', desc: lang === 'hi' ? 'शिकायत चुनकर मरम्मत के बाद की तस्वीर की तुलना करें।' : 'Open a complaint to compare its after-repair photo.', view: 'map' as ActiveView },
     { title: lang === 'hi' ? 'ऑडिट लेजर' : 'Audit Ledger', desc: lang === 'hi' ? 'हर कार्रवाई का छेड़छाड़-रोधी रिकॉर्ड।' : 'Tamper-evident record of civic actions.', view: 'ledger' as ActiveView },
   ];
 
@@ -54,8 +54,8 @@ export function HomeView({ lang, city, grievances, onNavigate, onOpenReport }: H
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-7 text-blue-100 sm:text-base">
               {lang === 'hi'
-                ? `${city.nameHi} के लिए एकीकृत नागरिक शिकायत, GIS निगरानी, AI सत्यापन और निवारक कार्रवाई प्लेटफ़ॉर्म।`
-                : `A unified platform for ${city.name} to report issues, monitor GIS hotspots, verify fixes with AI, and act before problems escalate.`}
+                ? `${city.nameHi} के लिए एकीकृत नागरिक शिकायत, GIS निगरानी, फोटो तुलना और निवारक कार्रवाई प्लेटफ़ॉर्म।`
+                : `A unified platform for ${city.name} to report issues, monitor GIS hotspots, compare repair photos, and review civic risk scores.`}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <button type="button" onClick={onOpenReport} className="inline-flex items-center gap-2 rounded-lg bg-[#0755B5] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#0a63d1]">
@@ -76,8 +76,8 @@ export function HomeView({ lang, city, grievances, onNavigate, onOpenReport }: H
               <div className="grid grid-cols-2 gap-3">
                 {[
                   { label: lang === 'hi' ? 'GIS निगरानी' : 'GIS Monitoring', value: lang === 'hi' ? 'डेमो' : 'Demo', color: '#42B86A' },
-                  { label: lang === 'hi' ? 'AI प्रूफ-ऑफ-फिक्स' : 'AI Proof-of-Fix', value: lang === 'hi' ? 'सक्रिय' : 'Active', color: '#E6B332' },
-                  { label: lang === 'hi' ? 'भविष्यवाणी' : 'Predictive AI', value: '24-72h', color: '#5ea8ff' },
+                  { label: lang === 'hi' ? 'फोटो जांच' : 'Photo check', value: lang === 'hi' ? 'उपलब्ध' : 'Available', color: '#E6B332' },
+                  { label: lang === 'hi' ? 'जोखिम स्कोर' : 'Risk score', value: '24–72h', color: '#5ea8ff' },
                   { label: lang === 'hi' ? 'ऑडिट लेजर' : 'Audit Ledger', value: 'SHA-256', color: '#E99A43' },
                 ].map((item) => (
                   <div key={item.label} className="rounded-xl bg-[#0c2d4d] p-4 ring-1 ring-white/10">

@@ -30,7 +30,7 @@ export function PredictiveView({ lang, forecast, onFocusZone, onPreDeploy, onPre
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-500/30 dark:text-amber-300">
               <Sparkles className="h-3.5 w-3.5" />
-              AI Forecast · 24–72h
+              {lang === 'hi' ? 'जोखिम स्कोर · 24–72 घंटे' : 'Risk score · 24–72h'}
             </div>
             <h2 className="mt-2 text-xl font-bold text-slate-900 dark:text-white">{t.predictiveTitle}</h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{t.predictiveSubtitle}</p>

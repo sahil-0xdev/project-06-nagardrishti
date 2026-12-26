@@ -10,16 +10,16 @@ NagarDrishti is a bilingual (**English + हिन्दी**) civic-services de
 
 ## What's New (Hackathon v2 features)
 
-### 1) Predictive Civic Intelligence (Future Problem Predictor)
-- Rainfall (24h/72h forecast), past complaints, drainage condition (drainage/waterlogging history ratio) aur hotspot history combine karke **next 24–72h risk score** nikalta hai.
-- Map par **future-risk zones** (color-coded) dikhata hai with probability + expected complaints.
-- AI preventive action suggest karta hai (Hindi/English), e.g. *"Heavy rainfall expected. Charbagh Zone 3 has high waterlogging risk. Pre-deploy drainage team."*
+### 1) Civic Risk Score (rule-based demo estimate)
+- Demonstration rainfall, stored complaints, drainage condition indicators, and hotspot history combine karke **next 24–72h risk score** nikalta hai; this is a deterministic heuristic, not a trained model or live weather forecast.
+- Map par **risk zones** (color-coded) dikhata hai with probability + estimated complaints.
+- Suggested preventive action (Hindi/English), e.g. *"Rainfall risk is elevated. Review the Charbagh drainage reports and consider a crew check."*
 - **Pre-deploy** action ko SHA-256 audit ledger me log kiya jata hai.
 
-### 2) AI Proof-of-Fix Verification
+### 2) Photo Check (before/after comparison)
 - Worker resolve karne ke liye **after-repair photo** upload karta hai.
-- In-browser AI before/after comparison (luma, edge/texture, colorfulness signals) se verdict: **Verified / Suspicious / Fake closure** (score + reason).
-- Suspicious/fake closure par ticket **automatically reopen** ho jata hai (ledger: `TICKET_REOPENED`).
+- In-browser image-signal comparison (luma, edge/texture, colorfulness) returns a **visual similarity check** and reason; it does not establish that a repair is genuine.
+- Missing before photos, near-identical images, or low-change comparisons cause the ticket to reopen for manual inspection (ledger: `TICKET_REOPENED`).
 - Citizen ko **"Citizen confirm fix"** option milta hai; confirmation bhi ledger me seal hoti hai.
 - Sab actions (`PROOF_VERIFIED` / `TICKET_REOPENED` / `RISK_PREDICTED`) tamper-evident SHA-256 chain me recorded.
 

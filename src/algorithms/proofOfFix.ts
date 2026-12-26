@@ -2,7 +2,7 @@ import type { GrievanceCategory } from '../types/civic';
 
 export interface ProofOfFixVerdict {
   verdict: 'verified' | 'suspicious' | 'rejected';
-  score: number; // 0-100 confidence fix is genuine
+  score: number; // 0-100 heuristic visual-change score; not proof of completion
   reason: string;
   reasonHi: string;
 }
@@ -101,7 +101,7 @@ async function analyzeImage(dataUrl: string): Promise<ImageSignals> {
 }
 
 /**
- * AI-assisted proof-of-fix verification.
+ * Local heuristic photo check.
  * Compares before/after evidence photos using perceptual signals (luma, edge/texture, colorfulness).
  * Heuristic + explainable: flags suspicious "same photo" or "no visible improvement" cases.
  * Runs fully offline in-browser (no upload needed).
@@ -124,14 +124,11 @@ export async function verifyProofOfFix(
   }
 
   if (!beforeDataUrl) {
-    // No before photo: accept but with moderate confidence based on after-photo plausibility
-    const plausible = after.avgLuma > 35 && after.edgeDensity > 0.04;
-    const score = plausible ? 68 : 52;
     return {
-      verdict: 'verified',
-      score,
-      reason: 'After-fix photo submitted (no before photo on record). Marked verified pending citizen confirmation.',
-      reasonHi: 'मरम्मत के बाद की फोटो जमा हुई (पहले की फोटो नहीं थी)। नागरिक पुष्टि तक सत्यापित माना गया।',
+      verdict: 'suspicious',
+      score: 0,
+      reason: 'No before photo is on record, so this check cannot compare the repair. Keep the ticket open for manual review.',
+      reasonHi: 'पहले की फोटो दर्ज नहीं है, इसलिए मरम्मत की तुलना नहीं हो सकती। मैन्युअल जांच तक टिकट खुला रखें।',
     };
   }
 
@@ -180,8 +177,8 @@ export async function verifyProofOfFix(
     return {
       verdict: 'rejected',
       score,
-      reason: 'AI comparison indicates before/after photos are nearly identical. Possible fake closure or no actual fix. Ticket flagged for inspection.',
-      reasonHi: 'AI तुलना में पहले/बाद की फोटो लगभग समान मिलीं। संभवतः फर्जी क्लोज़र या वास्तविक मरम्मत नहीं। जांच के लिए टिकट फ्लैग किया गया।',
+      reason: 'The before/after photos look nearly identical. The ticket is flagged for manual inspection; this check cannot determine whether a repair is genuine.',
+      reasonHi: 'पहले और बाद की फोटो लगभग समान दिखती हैं। मैन्युअल जांच के लिए टिकट फ्लैग है; यह जांच मरम्मत की वास्तविकता तय नहीं कर सकती।',
     };
   }
 
@@ -189,15 +186,15 @@ export async function verifyProofOfFix(
     return {
       verdict: 'verified',
       score,
-      reason: `AI before/after comparison shows visible improvement (change score ${score}/100). Fix accepted; citizen can still confirm.`,
-      reasonHi: `AI पहले/बाद तुलना में स्पष्ट सुधार दिखा (स्कोर ${score}/100)। मरम्मत स्वीकार; नागरिक पुष्टि कर सकते हैं।`,
+      reason: `The photo comparison found visible image changes (heuristic score ${score}/100). This does not prove a repair; citizen confirmation is still available.`,
+      reasonHi: `फोटो तुलना में दृश्य बदलाव मिला (नियम-आधारित स्कोर ${score}/100)। यह मरम्मत का प्रमाण नहीं है; नागरिक पुष्टि का विकल्प उपलब्ध है।`,
     };
   }
 
   return {
     verdict: 'suspicious',
     score,
-    reason: `AI could not confirm a clear fix (score ${score}/100). Issue may be only temporarily covered. Ticket sent back for inspection.`,
-    reasonHi: `AI स्पष्ट मरम्मत की पुष्टि नहीं कर सका (स्कोर ${score}/100)। समस्या शायद अस्थायी रूप से ढकी गई। टिकट जांच के लिए वापस भेजा गया।`,
+    reason: `The photo comparison found limited evidence of image change (heuristic score ${score}/100). The ticket is reopened for manual inspection.`,
+    reasonHi: `फोटो तुलना में कम दृश्य बदलाव मिला (नियम-आधारित स्कोर ${score}/100)। मैन्युअल जांच के लिए टिकट फिर खोला गया।`,
   };
 }

@@ -184,7 +184,7 @@ export function AnalyticsView({ city, lang, darkMode: _darkMode, grievances, opt
                 <p className="mt-1 text-xs leading-5 text-[#5f6f82]">
                   {lang === 'hi'
                     ? `${aiTriaged} में से ${total} रिकॉर्ड में ट्रायेज स्रोत दर्ज है। फोटो सत्यापन अपलोड के बाद अलग से उपलब्ध है।`
-                    : `${aiTriaged} of ${total} records include a triage source. Proof-of-fix checks run only after photo upload.`}
+                    : `${aiTriaged} of ${total} records include a triage source. Photo checks run only after photo upload.`}
                 </p>
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-white">
                   <div className="h-full rounded-full bg-[#0755B5]" style={{ width: `${total ? Math.round((aiTriaged / total) * 100) : 0}%` }} />

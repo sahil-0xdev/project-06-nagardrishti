@@ -63,7 +63,7 @@ export interface ProofOfFix {
   afterPhotoDataUrl: string;
   verifiedAt: string;
   aiVerdict: 'verified' | 'suspicious' | 'rejected';
-  aiScore: number; // 0-100 confidence that fix is genuine
+  aiScore: number; // legacy field: 0-100 heuristic visual-change score, not proof of completion
   aiReason: string;
   citizenVerified?: boolean;
   citizenVerifiedAt?: string;
@@ -133,6 +133,7 @@ export interface TruckRoutePlan {
   stops: RouteStop[];
   baselineDistanceKm: number; // naive unoptimized ordering distance
   optimizedDistanceKm: number; // Nearest-Neighbor + 2-opt distance
+  stopSetMatched: boolean;
   distanceSavedKm: number;
   distanceSavedPercent: number;
   totalLoadKg: number;

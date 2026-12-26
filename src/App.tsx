@@ -394,8 +394,8 @@ export default function App() {
       entityId: grievance.ticketCode,
       summary:
         verdict.verdict === 'verified'
-          ? `AI proof-of-fix verified ${grievance.ticketCode} (${verdict.score}/100)`
-          : `AI flagged ${grievance.ticketCode} as ${verdict.verdict} (${verdict.score}/100) — ticket reopened`,
+          ? `Photo check returned a positive comparison for ${grievance.ticketCode} (${verdict.score}/100)`
+          : `Photo check requires manual review for ${grievance.ticketCode} (${verdict.score}/100) — ticket reopened`,
       payload: { verdict: verdict.verdict, score: verdict.score, category: grievance.category },
     });
     if (verdict.verdict === 'verified') {
@@ -403,7 +403,7 @@ export default function App() {
         action: 'STATUS_RESOLVED',
         cityId,
         entityId: grievance.ticketCode,
-        summary: `${grievance.ticketCode} resolved after AI proof-of-fix verification`,
+        summary: `${grievance.ticketCode} resolved after a positive photo comparison`,
         payload: { score: verdict.score },
       });
     }

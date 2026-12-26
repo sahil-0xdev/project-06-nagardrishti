@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   CheckCircle2,
   Cpu,
   Fuel,
@@ -146,6 +147,11 @@ export function RoutingView({
           </div>
         </div>
       </div>
+      <p className="-mt-2 text-[11px] leading-5 text-slate-500">
+        {lang === 'hi'
+          ? 'दूरी की तुलना हर ट्रक के समान स्टॉप सेट पर होती है। बचत निकटतम-पड़ोसी क्रम और 2-Opt दोनों से आ सकती है; स्वैप संख्या केवल स्वीकार किए गए 2-Opt बदलाव गिनती है।'
+          : 'Distances compare the same stop set per truck. Savings can come from nearest-neighbor ordering and 2-Opt; the swap count only includes accepted 2-Opt reversals.'}
+      </p>
 
       {/* Per-Truck Route Cards */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -222,6 +228,12 @@ export function RoutingView({
             <div className="flex-1 p-4">
               <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 {t.manifest} ({r.stops.length} pts)
+              </div>
+              <div className={`mb-3 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[10px] font-semibold ${r.stopSetMatched ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
+                {r.stopSetMatched ? <CheckCircle2 className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
+                {r.stopSetMatched
+                  ? (lang === 'hi' ? 'बेसलाइन और ऑप्टिमाइज़्ड में समान स्टॉप' : 'Baseline and optimized use the same stops')
+                  : (lang === 'hi' ? 'स्टॉप सेट मेल नहीं — बेसलाइन रूट रखा' : 'Stop sets differ — baseline route kept')}
               </div>
               <ol className="space-y-2 border-l-2 border-slate-200 pl-3 dark:border-slate-700">
                 {r.stops.map((stop, idx) => (
