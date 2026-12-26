@@ -70,7 +70,7 @@ export function Header({
         <div className="flex items-center justify-between gap-2 px-3 py-2 sm:px-4 lg:px-5">
           {/* Brand */}
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white ring-2 ring-[#f59e0b]/70">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white ring-2 ring-[#E6B332]/70">
               <img src="./favicon.svg" alt="NagarDrishti logo" className="h-7 w-7" />
             </div>
             <div className="hidden min-w-0 leading-tight min-[480px]:block">
@@ -163,7 +163,7 @@ export function Header({
               type="button"
               onClick={onOpenReport}
               aria-label={t.reportIssue}
-              className="flex h-9 items-center justify-center gap-1 rounded bg-[#E6B332] px-2.5 text-xs font-semibold text-[#1f2937] shadow-sm transition hover:bg-[#f0c24a] active:scale-[0.98] sm:px-3"
+              className="flex h-9 items-center justify-center gap-1 rounded bg-[#E6B332] px-2.5 text-xs font-semibold text-[#202938] shadow-sm transition hover:bg-[#f0c24a] active:scale-[0.98] sm:px-3"
             >
               <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
               <span className="hidden sm:inline">{t.reportIssue}</span>
@@ -184,7 +184,7 @@ export function Header({
               onClick={() => onViewChange(item.id)}
               className={`relative flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-2 text-[10px] font-medium transition ${
                 active
-                  ? 'text-[#123B65] dark:text-[#138808]'
+                  ? 'text-[#123B65] dark:text-[#42B86A]'
                   : 'text-slate-500 dark:text-slate-400'
               }`}
             >

@@ -17,7 +17,7 @@ const ACTION_BADGE: Record<AuditBlock['action'], string> = {
   GENESIS: 'bg-slate-500/20 text-slate-300 ring-slate-500/30',
   GRIEVANCE_CREATED: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 ring-sky-500/30',
   HOTSPOT_DETECTED: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-amber-500/30',
-  ROUTE_DISPATCHED: 'bg-[#0b3c6d]/10 text-[#0b3c6d] dark:text-[#7dd3a8] ring-[#0b3c6d]/25',
+  ROUTE_DISPATCHED: 'bg-[#123B65]/10 text-[#123B65] dark:text-[#8fd3b0] ring-[#123B65]/25',
   STATUS_RESOLVED: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 ring-purple-500/30',
   PROOF_VERIFIED: 'bg-green-500/15 text-green-700 dark:text-green-300 ring-green-500/30',
   TICKET_REOPENED: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-rose-500/30',
@@ -54,7 +54,7 @@ export function AuditLedgerView({
           <button
             type="button"
             onClick={onVerify}
-            className="flex items-center gap-1.5 rounded-xl bg-[#0b3c6d] px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0b3c6d]/20 hover:bg-[#0a4f8f]"
+            className="flex items-center gap-1.5 rounded-xl bg-[#123B65] px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#123B65]/20 hover:bg-[#0e4f86]"
           >
             <ShieldCheck className="h-3.5 w-3.5" />
             {t.verifyChain}
@@ -86,7 +86,7 @@ export function AuditLedgerView({
       <div
         className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-semibold ${
           verification.valid
-            ? 'border-[#0b3c6d]/30 bg-[#0b3c6d]/5 text-[#0b3c6d] dark:text-[#7dd3a8]'
+            ? 'border-[#123B65]/30 bg-[#123B65]/5 text-[#123B65] dark:text-[#8fd3b0]'
             : 'border-rose-500/50 bg-rose-500/15 text-rose-700 dark:text-rose-300'
         }`}
       >
@@ -157,7 +157,7 @@ export function AuditLedgerView({
                     className={
                       isBroken
                         ? 'font-bold text-rose-500'
-                        : 'text-[#0b3c6d] dark:text-[#138808]'
+                        : 'text-[#123B65] dark:text-[#42B86A]'
                     }
                   >
                     {shortHash(block.hash)}

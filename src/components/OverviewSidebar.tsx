@@ -434,13 +434,13 @@ export function OverviewSidebar({
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); _onResolveGrievance(g.id); }}
-                            className="rounded bg-[#138808]/10 px-2 py-1 font-medium text-[#42B86A] hover:bg-[#138808]/20"
+                            className="rounded bg-[#42B86A]/10 px-2 py-1 font-medium text-[#42B86A] hover:bg-[#42B86A]/20"
                           >
                             {t.markResolved}
                           </button>
                         </>
                       ) : (
-                        <span className="rounded bg-[#0b3c6d]/10 px-1.5 py-0.5 font-semibold text-[#0755B5]">
+                        <span className="rounded bg-[#123B65]/10 px-1.5 py-0.5 font-semibold text-[#0755B5]">
                           {t.statuses.resolved}
                         </span>
                       )}
@@ -448,7 +448,7 @@ export function OverviewSidebar({
                   </div>
                   {g.proofOfFix && (
                     <div className={`mt-2 rounded-lg border px-2 py-1.5 text-[10px] ${
-                      g.proofOfFix.aiVerdict === 'verified' ? 'border-[#0b3c6d]/20 bg-[#0b3c6d]/5 text-[#0755B5]'
+                      g.proofOfFix.aiVerdict === 'verified' ? 'border-[#123B65]/20 bg-[#123B65]/5 text-[#0755B5]'
                       : g.proofOfFix.aiVerdict === 'suspicious' ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
                       : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'}`}>
                       <div className="flex items-center gap-1 font-semibold">

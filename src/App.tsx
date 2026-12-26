@@ -837,7 +837,7 @@ export default function App() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="bottom-safe fixed left-1/2 z-[1200] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 truncate rounded-full border border-[#0b3c6d]/30 bg-slate-900/95 px-4 py-2 text-center text-xs font-semibold text-[#7dd3a8] shadow-xl backdrop-blur-md">
+        <div className="bottom-safe fixed left-1/2 z-[1200] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 truncate rounded-full border border-[#123B65]/30 bg-slate-900/95 px-4 py-2 text-center text-xs font-semibold text-[#8fd3b0] shadow-xl backdrop-blur-md">
           {toast}
         </div>
       )}

@@ -184,7 +184,7 @@ export function MapCanvas({
     // DBSCAN Hotspots
     if (layers.hotspots) {
       for (const hs of hotspots) {
-        const col = hs.priorityScore >= 75 ? '#ef4444' : hs.priorityScore >= 55 ? '#f59e0b' : '#38bdf8';
+        const col = hs.priorityScore >= 75 ? '#ef4444' : hs.priorityScore >= 55 ? '#E6B332' : '#38bdf8';
         L.circle([hs.centroid.lat, hs.centroid.lng], {
           radius: hs.radiusMeters,
           color: col,
@@ -212,9 +212,9 @@ export function MapCanvas({
 
     // Predictive risk zones (future 24-72h)
     if (layers.riskZones && riskZones.length > 0) {
-      const riskColor: Record<string, string> = { low: '#10b981', medium: '#f59e0b', high: '#f97316', critical: '#ef4444' };
+      const riskColor: Record<string, string> = { low: '#10b981', medium: '#E6B332', high: '#f97316', critical: '#ef4444' };
       for (const rz of riskZones) {
-        const col = riskColor[rz.riskLevel] || '#f59e0b';
+        const col = riskColor[rz.riskLevel] || '#E6B332';
         L.circle([rz.centroid.lat, rz.centroid.lng], {
           radius: rz.radiusMeters,
           color: col,
@@ -246,7 +246,7 @@ export function MapCanvas({
     // IoT Smart Bins
     if (layers.bins) {
       for (const bin of bins) {
-        const fillCol = bin.fillPercent >= 85 ? '#ef4444' : bin.fillPercent >= 65 ? '#f59e0b' : '#10b981';
+        const fillCol = bin.fillPercent >= 85 ? '#ef4444' : bin.fillPercent >= 65 ? '#E6B332' : '#10b981';
         const icon = L.divIcon({
           className: 'nd-map-pin',
           iconSize: [28, 28],
@@ -476,13 +476,13 @@ export function MapCanvas({
             {lang === 'hi' ? 'P4 उच्च' : 'P4 High'}
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#0b3c6d]" />{' '}
+            <span className="h-2.5 w-2.5 rounded-full bg-[#123B65]" />{' '}
             {lang === 'hi' ? 'हल' : 'Resolved'}
           </span>
         </div>
         <div className="hidden items-center gap-3 sm:flex">
           <span className="inline-flex items-center gap-1">
-            <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded bg-slate-900 text-[8px] font-bold text-[#138808] ring-1 ring-[#0b3c6d]">
+            <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded bg-slate-900 text-[8px] font-bold text-[#42B86A] ring-1 ring-[#123B65]">
               D
             </span>
             {lang === 'hi' ? 'डिपो' : 'Depot'}
@@ -507,7 +507,7 @@ export function MapCanvas({
           <span className="text-slate-400">|</span>
           <span>85m AGL</span>
           <span className="text-slate-400">|</span>
-          <span className="text-[#7dd3a8]">Bat 79%</span>
+          <span className="text-[#8fd3b0]">Bat 79%</span>
         </div>
       )}
     </div>

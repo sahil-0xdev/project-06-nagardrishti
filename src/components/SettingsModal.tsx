@@ -52,7 +52,7 @@ export function SettingsModal({
           {/* Optional Gemini Key */}
           <div>
             <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
-              <KeyRound className="h-3.5 w-3.5 text-[#138808]" />
+              <KeyRound className="h-3.5 w-3.5 text-[#42B86A]" />
               {t.apiKeyLabel}
             </label>
             <div className="flex gap-2">
@@ -61,12 +61,12 @@ export function SettingsModal({
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 placeholder="AIza..."
-                className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-mono text-xs text-slate-900 outline-none focus:border-[#0b3c6d] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-mono text-xs text-slate-900 outline-none focus:border-[#123B65] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
               <button
                 type="button"
                 onClick={handleSave}
-                className="rounded-xl bg-[#0b3c6d] px-4 py-2 text-xs font-bold text-white hover:bg-[#0a4f8f]"
+                className="rounded-xl bg-[#123B65] px-4 py-2 text-xs font-bold text-white hover:bg-[#0e4f86]"
               >
                 {t.save}
               </button>
@@ -75,7 +75,7 @@ export function SettingsModal({
               {t.apiKeyHint}
             </p>
             {savedNotice && (
-              <p className="mt-1 text-[11px] font-semibold text-[#138808]">
+              <p className="mt-1 text-[11px] font-semibold text-[#42B86A]">
                 Saved to sessionStorage.
               </p>
             )}
@@ -90,7 +90,7 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={onExportJson}
-                className="flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:border-[#0b3c6d] dark:border-slate-700 dark:text-slate-200"
+                className="flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:border-[#123B65] dark:border-slate-700 dark:text-slate-200"
               >
                 <Download className="h-3.5 w-3.5 text-sky-500" />
                 {t.exportJson}
@@ -98,9 +98,9 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={onExportCsv}
-                className="flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:border-[#0b3c6d] dark:border-slate-700 dark:text-slate-200"
+                className="flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:border-[#123B65] dark:border-slate-700 dark:text-slate-200"
               >
-                <Download className="h-3.5 w-3.5 text-[#138808]" />
+                <Download className="h-3.5 w-3.5 text-[#42B86A]" />
                 {t.exportCsv}
               </button>
               <button

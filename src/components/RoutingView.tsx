@@ -45,7 +45,7 @@ export function RoutingView({
       {/* Header Banner */}
       <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900/70">
         <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0b3c6d]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#0b3c6d] ring-1 ring-[#0b3c6d]/25 dark:text-[#7dd3a8]">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#123B65]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#123B65] ring-1 ring-[#123B65]/25 dark:text-[#8fd3b0]">
             <Cpu className="h-3.5 w-3.5" />
             Nearest-Neighbor + 2-Opt VRP Solver
           </div>
@@ -66,13 +66,13 @@ export function RoutingView({
               step={5}
               value={binThreshold}
               onChange={(e) => onBinThresholdChange(Number(e.target.value))}
-              className="w-20 accent-[#0b3c6d]"
+              className="w-20 accent-[#123B65]"
             />
           </label>
           <button
             type="button"
             onClick={onReoptimize}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition hover:border-[#0b3c6d] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+            className="flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition hover:border-[#123B65] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             {t.reoptimize}
@@ -88,7 +88,7 @@ export function RoutingView({
           <button
             type="button"
             onClick={onDispatchFleet}
-            className="flex items-center gap-1.5 rounded-xl bg-[#0b3c6d] px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0b3c6d]/20 hover:bg-[#0a4f8f]"
+            className="flex items-center gap-1.5 rounded-xl bg-[#123B65] px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#123B65]/20 hover:bg-[#0e4f86]"
           >
             <Send className="h-3.5 w-3.5" />
             {t.dispatchAll}
@@ -104,24 +104,24 @@ export function RoutingView({
             {optimization.totalBaselineKm} km
           </div>
         </div>
-        <div className="rounded-xl border border-[#0b3c6d]/30 bg-[#0b3c6d]/5 p-3.5">
-          <div className="text-[11px] text-[#0b3c6d] dark:text-[#7dd3a8]">{t.optimizedDist}</div>
-          <div className="mt-1 text-lg font-bold text-[#0b3c6d] dark:text-[#bfead3]">
+        <div className="rounded-xl border border-[#123B65]/30 bg-[#123B65]/5 p-3.5">
+          <div className="text-[11px] text-[#123B65] dark:text-[#8fd3b0]">{t.optimizedDist}</div>
+          <div className="mt-1 text-lg font-bold text-[#123B65] dark:text-[#d7efe3]">
             {optimization.totalOptimizedKm} km
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
           <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
-            <Route className="h-3 w-3 text-[#138808]" />
+            <Route className="h-3 w-3 text-[#42B86A]" />
             {t.distanceSaved}
           </div>
-          <div className="mt-1 text-lg font-bold text-[#0b3c6d] dark:text-[#138808]">
+          <div className="mt-1 text-lg font-bold text-[#123B65] dark:text-[#42B86A]">
             -{optimization.totalSavedKm} km ({optimization.totalSavedPercent}%)
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
           <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
-            <Leaf className="h-3 w-3 text-[#138808]" />
+            <Leaf className="h-3 w-3 text-[#42B86A]" />
             {t.co2Saved}
           </div>
           <div className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
@@ -172,7 +172,7 @@ export function RoutingView({
                     </div>
                   </div>
                 </div>
-                <span className="rounded-full bg-[#0b3c6d]/10 px-2 py-0.5 text-[10px] font-bold text-[#0b3c6d] dark:text-[#7dd3a8]">
+                <span className="rounded-full bg-[#123B65]/10 px-2 py-0.5 text-[10px] font-bold text-[#123B65] dark:text-[#8fd3b0]">
                   -{r.distanceSavedPercent}%
                 </span>
               </div>
@@ -211,7 +211,7 @@ export function RoutingView({
                 </div>
                 <div className="rounded-lg bg-slate-50 p-1.5 dark:bg-slate-950">
                   <div className="text-slate-500">CO₂↓</div>
-                  <div className="font-bold text-[#0b3c6d] dark:text-[#138808]">
+                  <div className="font-bold text-[#123B65] dark:text-[#42B86A]">
                     {r.co2SavedKg} kg
                   </div>
                 </div>
@@ -235,7 +235,7 @@ export function RoutingView({
                             : stop.kind === 'transfer'
                               ? '#38bdf8'
                               : stop.kind === 'hotspot'
-                                ? '#f59e0b'
+                                ? '#E6B332'
                                 : '#cbd5e1',
                       }}
                     />
@@ -249,7 +249,7 @@ export function RoutingView({
                     </div>
                     {stop.demandKg > 0 && (
                       <div className="mt-0.5 flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400">
-                        <CheckCircle2 className="h-2.5 w-2.5 text-[#138808]" />
+                        <CheckCircle2 className="h-2.5 w-2.5 text-[#42B86A]" />
                         +{stop.demandKg} kg · total {stop.cumulativeLoadKg} kg
                       </div>
                     )}

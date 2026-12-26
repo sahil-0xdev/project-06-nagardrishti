@@ -12,7 +12,7 @@ interface PredictiveViewProps {
 
 const RISK_COLORS: Record<string, string> = {
   low: '#10b981',
-  medium: '#f59e0b',
+  medium: '#E6B332',
   high: '#f97316',
   critical: '#ef4444',
 };
@@ -36,7 +36,7 @@ export function PredictiveView({ lang, forecast, onFocusZone, onPreDeploy, onPre
             <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{t.predictiveSubtitle}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={onPreDeployAll} className="rounded bg-[#0b3c6d] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0a4f8f]">Pre-deploy all high risk</button>
+            <button type="button" onClick={onPreDeployAll} className="rounded bg-[#123B65] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0e4f86]">Pre-deploy all high risk</button>
             <div className="flex items-center gap-2 rounded-xl border px-3 py-2" style={{ borderColor: overallColor + '66', backgroundColor: overallColor + '12' }}>
             <Shield className="h-5 w-5" style={{ color: overallColor }} />
             <div>
@@ -95,7 +95,7 @@ export function PredictiveView({ lang, forecast, onFocusZone, onPreDeploy, onPre
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => onFocusZone(z)} className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:border-[#0b3c6d] dark:border-slate-700 dark:text-slate-200">Map</button>
+                  <button type="button" onClick={() => onFocusZone(z)} className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:border-[#123B65] dark:border-slate-700 dark:text-slate-200">Map</button>
                   <button type="button" onClick={() => onPreDeploy(z)} className="rounded-lg bg-amber-500 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-amber-400">{t.preDeploy}</button>
                 </div>
               </div>
@@ -107,8 +107,8 @@ export function PredictiveView({ lang, forecast, onFocusZone, onPreDeploy, onPre
                     {z.drivers.map((d, i) => <li key={i} className="flex gap-1.5"><span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-slate-400" />{d}</li>)}
                   </ul>
                 </div>
-                <div className="rounded-xl border border-[#0b3c6d]/15 bg-[#0b3c6d]/5 p-3">
-                  <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#0b3c6d] dark:text-[#7dd3a8]">{t.recommendedAction}</div>
+                <div className="rounded-xl border border-[#123B65]/15 bg-[#123B65]/5 p-3">
+                  <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#123B65] dark:text-[#8fd3b0]">{t.recommendedAction}</div>
                   <p className="text-[11px] leading-relaxed text-slate-700 dark:text-slate-200">{lang === 'hi' ? z.recommendedActionHi : z.recommendedAction}</p>
                 </div>
               </div>
