@@ -6,6 +6,21 @@ NagarDrishti is a real-time, bilingual (**English + हिन्दी**) Spatia
 
 ---
 
+## What's New (Hackathon v2 features)
+
+### 1) Predictive Civic Intelligence (Future Problem Predictor)
+- Rainfall (24h/72h forecast), past complaints, drainage condition (drainage/waterlogging history ratio) aur hotspot history combine karke **next 24–72h risk score** nikalta hai.
+- Map par **future-risk zones** (color-coded) dikhata hai with probability + expected complaints.
+- AI preventive action suggest karta hai (Hindi/English), e.g. *"Heavy rainfall expected. Charbagh Zone 3 has high waterlogging risk. Pre-deploy drainage team."*
+- **Pre-deploy** action ko SHA-256 audit ledger me log kiya jata hai.
+
+### 2) AI Proof-of-Fix Verification
+- Worker resolve karne ke liye **after-repair photo** upload karta hai.
+- In-browser AI before/after comparison (luma, edge/texture, colorfulness signals) se verdict: **Verified / Suspicious / Fake closure** (score + reason).
+- Suspicious/fake closure par ticket **automatically reopen** ho jata hai (ledger: `TICKET_REOPENED`).
+- Citizen ko **"Citizen confirm fix"** option milta hai; confirmation bhi ledger me seal hoti hai.
+- Sab actions (`PROOF_VERIFIED` / `TICKET_REOPENED` / `RISK_PREDICTED`) tamper-evident SHA-256 chain me recorded.
+
 ## Key Capabilities
 
 1. **Multi-City Interactive GIS Command Center** (`Leaflet` + `OpenStreetMap` tiles with CSS dark-mode styling)

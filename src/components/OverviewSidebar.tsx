@@ -1,5 +1,7 @@
 import {
   AlertTriangle,
+  Camera,
+  CheckCircle2,
   Flame,
   Layers,
   Leaf,
@@ -9,7 +11,6 @@ import {
   RotateCcw,
   Route,
   ThumbsUp,
-  CheckCircle2,
   X,
 } from 'lucide-react';
 import { formatRelativeHours, isSlaBreachedOrAtRisk } from '../algorithms/geo';
@@ -54,6 +55,8 @@ interface OverviewSidebarProps {
   onFocusGrievance: (g: Grievance) => void;
   onResolveGrievance: (id: string) => void;
   onUpvoteGrievance: (id: string) => void;
+  onUploadAfterPhoto: (id: string, file: File) => void;
+  onCitizenConfirm: (id: string) => void;
 }
 
 const ALL_CATEGORIES: GrievanceCategory[] = [
@@ -85,8 +88,10 @@ export function OverviewSidebar({
   onResetSim,
   onFocusHotspot,
   onFocusGrievance,
-  onResolveGrievance,
+  onResolveGrievance: _onResolveGrievance,
   onUpvoteGrievance,
+  onUploadAfterPhoto,
+  onCitizenConfirm,
 }: OverviewSidebarProps) {
   const t = translations[lang];
   const openCount = grievances.filter((g) => g.status !== 'resolved').length;
@@ -343,27 +348,23 @@ export function OverviewSidebar({
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onUpvoteGrievance(g.id);
-                        }}
+                        onClick={(e) => { e.stopPropagation(); onUpvoteGrievance(g.id); }}
                         className="inline-flex items-center gap-0.5 rounded bg-slate-100 px-2 py-1 font-medium text-slate-700 hover:bg-sky-500/20 hover:text-sky-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-sky-300"
                       >
                         <ThumbsUp className="h-2.5 w-2.5" />
                         {g.upvotes}
                       </button>
                       {g.status !== 'resolved' ? (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onResolveGrievance(g.id);
-                          }}
-                          title={t.markResolved}
-                          className="inline-flex items-center gap-0.5 rounded bg-emerald-500/15 px-2 py-1 font-medium text-emerald-700 hover:bg-emerald-500/30 dark:text-emerald-300"
+                        <label
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex cursor-pointer items-center gap-0.5 rounded bg-emerald-500/15 px-2 py-1 font-medium text-emerald-700 hover:bg-emerald-500/30 dark:text-emerald-300"
+                          title={t.verifyFix}
                         >
-                          <CheckCircle2 className="h-2.5 w-2.5" />
-                        </button>
+                          <Camera className="h-2.5 w-2.5" />
+                          <span className="hidden sm:inline">{t.verifyFix}</span>
+                          <input type="file" accept="image/*" capture="environment" className="hidden"
+                            onChange={(e) => { const f = e.target.files?.[0]; if (f) onUploadAfterPhoto(g.id, f); e.currentTarget.value=''; }} />
+                        </label>
                       ) : (
                         <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-semibold text-emerald-600 dark:text-emerald-300">
                           {t.statuses.resolved}
@@ -371,6 +372,23 @@ export function OverviewSidebar({
                       )}
                     </div>
                   </div>
+                  {g.proofOfFix && (
+                    <div className={`mt-2 rounded-lg border px-2 py-1.5 text-[10px] ${
+                      g.proofOfFix.aiVerdict === 'verified' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                      : g.proofOfFix.aiVerdict === 'suspicious' ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'}`}>
+                      <div className="flex items-center gap-1 font-semibold">
+                        <CheckCircle2 className="h-3 w-3" />
+                        {g.proofOfFix.aiVerdict === 'verified' ? t.proofVerified : g.proofOfFix.aiVerdict === 'suspicious' ? t.proofSuspicious : t.proofRejected}
+                        <span className="ml-auto font-mono">{g.proofOfFix.aiScore}/100</span>
+                      </div>
+                      <p className="mt-0.5 leading-relaxed opacity-90 line-clamp-2">{g.proofOfFix.aiReason}</p>
+                      {g.status === 'resolved' && !g.proofOfFix.citizenVerified && (
+                        <button type="button" onClick={(e)=>{e.stopPropagation(); onCitizenConfirm(g.id);}} className="mt-1 font-semibold underline underline-offset-2">{t.citizenConfirm}</button>
+                      )}
+                      {g.proofOfFix.citizenVerified && <div className="mt-1 font-semibold">✓ {t.citizenConfirmed}</div>}
+                    </div>
+                  )}
                 </div>
               );
             })}

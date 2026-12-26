@@ -8,12 +8,15 @@ import {
 } from './algorithms/auditLedger';
 import { detectHotspotClusters } from './algorithms/clustering';
 import { haversineMeters } from './algorithms/geo';
+import { forecastCityRisk } from './algorithms/predictive';
+import { verifyProofOfFix } from './algorithms/proofOfFix';
 import { optimizeCityWasteRoutes } from './algorithms/vrpSolver';
 import { AnalyticsView } from './components/AnalyticsView';
 import { AuditLedgerView } from './components/AuditLedgerView';
 import { Header } from './components/Header';
 import { MapCanvas } from './components/MapCanvas';
 import { OverviewSidebar, type MapLayerVisibility } from './components/OverviewSidebar';
+import { PredictiveView } from './components/PredictiveView';
 import { ReportModal } from './components/ReportModal';
 import { RoutingView } from './components/RoutingView';
 import { SettingsModal } from './components/SettingsModal';
@@ -39,6 +42,7 @@ import type {
   HotspotCluster,
   Language,
   LatLng,
+  PredictiveRiskZone,
   SimulationState,
   TriageResult,
 } from './types/civic';
@@ -219,6 +223,13 @@ export default function App() {
     [cityGrievances, city.wards],
   );
 
+  const riskForecast = useMemo(
+    () => forecastCityRisk(city, cityGrievances, allCityHotspots),
+    [city, cityGrievances, allCityHotspots],
+  );
+
+  const riskZones = riskForecast.zones;
+
   const optimization = useMemo(
     () => optimizeCityWasteRoutes(city, city.bins, allCityHotspots, binThreshold),
     [city, allCityHotspots, binThreshold, reoptNonce],
@@ -329,6 +340,124 @@ export default function App() {
     setGrievancesByCity(updated);
     saveStoredGrievances(updated);
     showToast(`Ticket upvoted (+1 civic priority weight).`);
+  };
+
+  const handleUploadAfterPhoto = async (grievanceId: string, file: File) => {
+    const grievance = grievancesByCity[cityId].find((g) => g.id === grievanceId);
+    if (!grievance) return;
+    const photoDataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('read-failed'));
+      reader.readAsDataURL(file);
+    });
+
+    const verdict = await verifyProofOfFix(grievance.photoDataUrl, photoDataUrl, grievance.category);
+    const proofOfFix = {
+      afterPhotoDataUrl: photoDataUrl,
+      verifiedAt: new Date().toISOString(),
+      aiVerdict: verdict.verdict,
+      aiScore: verdict.score,
+      aiReason: verdict.reason,
+    } as const;
+
+    let status = grievance.status;
+    let reopenedCount = grievance.reopenedCount ?? 0;
+    let resolvedAt = grievance.resolvedAt;
+    if (verdict.verdict === 'verified') {
+      status = 'resolved';
+      resolvedAt = new Date().toISOString();
+    } else {
+      status = 'open';
+      reopenedCount = reopenedCount + (grievance.status === 'resolved' ? 1 : 0);
+      resolvedAt = undefined;
+    }
+
+    const updated = {
+      ...grievancesByCity,
+      [cityId]: cityGrievances.map((g) =>
+        g.id === grievanceId ? { ...g, afterPhotoDataUrl: photoDataUrl, proofOfFix, status, reopenedCount, resolvedAt } : g,
+      ),
+    };
+    setGrievancesByCity(updated);
+    saveStoredGrievances(updated);
+
+    const activeChain = originalLedgerBackup ?? ledger;
+    let nextLedger = await appendAuditBlock(activeChain, {
+      action: verdict.verdict === 'verified' ? 'PROOF_VERIFIED' : 'TICKET_REOPENED',
+      cityId,
+      entityId: grievance.ticketCode,
+      summary:
+        verdict.verdict === 'verified'
+          ? `AI proof-of-fix verified ${grievance.ticketCode} (${verdict.score}/100)`
+          : `AI flagged ${grievance.ticketCode} as ${verdict.verdict} (${verdict.score}/100) — ticket reopened`,
+      payload: { verdict: verdict.verdict, score: verdict.score, category: grievance.category },
+    });
+    if (verdict.verdict === 'verified') {
+      nextLedger = await appendAuditBlock(nextLedger, {
+        action: 'STATUS_RESOLVED',
+        cityId,
+        entityId: grievance.ticketCode,
+        summary: `${grievance.ticketCode} resolved after AI proof-of-fix verification`,
+        payload: { score: verdict.score },
+      });
+    }
+    setLedger(nextLedger);
+    setOriginalLedgerBackup(null);
+    saveStoredLedger(nextLedger);
+
+    if (verdict.verdict === 'verified') showToast(`✅ ${grievance.ticketCode}: ${t.proofVerified} (${verdict.score}/100)`);
+    else showToast(`⚠️ ${grievance.ticketCode}: ${verdict.verdict === 'rejected' ? t.proofRejected : t.proofSuspicious} (${verdict.score}/100)`);
+  };
+
+  const handleCitizenConfirm = async (grievanceId: string) => {
+    const grievance = grievancesByCity[cityId].find((g) => g.id === grievanceId);
+    if (!grievance || !grievance.proofOfFix) return;
+    const updated = {
+      ...grievancesByCity,
+      [cityId]: cityGrievances.map((g) =>
+        g.id === grievanceId && g.proofOfFix
+          ? { ...g, proofOfFix: { ...g.proofOfFix, citizenVerified: true, citizenVerifiedAt: new Date().toISOString() } }
+          : g,
+      ),
+    };
+    setGrievancesByCity(updated);
+    saveStoredGrievances(updated);
+    const activeChain = originalLedgerBackup ?? ledger;
+    const nextLedger = await appendAuditBlock(activeChain, {
+      action: 'PROOF_VERIFIED',
+      cityId,
+      entityId: grievance.ticketCode,
+      summary: `Citizen confirmed fix for ${grievance.ticketCode}`,
+      payload: { citizenVerified: true },
+    });
+    setLedger(nextLedger);
+    setOriginalLedgerBackup(null);
+    saveStoredLedger(nextLedger);
+    showToast(`✅ ${grievance.ticketCode}: ${t.citizenConfirmed}`);
+  };
+
+  const handlePreDeploy = async (zone: PredictiveRiskZone) => {
+    const activeChain = originalLedgerBackup ?? ledger;
+    let nextLedger = await appendAuditBlock(activeChain, {
+      action: 'RISK_PREDICTED',
+      cityId,
+      entityId: zone.id,
+      summary: `Predictive risk ${zone.riskScore}/100 in ${zone.wardName} (${zone.predictedIssue}, next ${zone.windowHours}h) — preventive action advised`,
+      payload: { risk: zone.riskScore, probability: zone.probability, rainfallMm24h: riskForecast.rainfallMm24h },
+    });
+    nextLedger = await appendAuditBlock(nextLedger, {
+      action: 'ROUTE_DISPATCHED',
+      cityId,
+      entityId: zone.id,
+      summary: `Preventive team pre-deployed for ${zone.wardName}: ${zone.recommendedAction.slice(0, 90)}`,
+      payload: { type: 'preventive_predeploy', ward: zone.wardName },
+    });
+    setLedger(nextLedger);
+    setOriginalLedgerBackup(null);
+    saveStoredLedger(nextLedger);
+    setActiveView('ledger');
+    showToast(`🚨 Preventive action logged for ${zone.wardName} (risk ${zone.riskScore}/100)`);
   };
 
   const handleResolveGrievance = async (id: string) => {
@@ -513,6 +642,8 @@ export default function App() {
                 }}
                 onResolveGrievance={handleResolveGrievance}
                 onUpvoteGrievance={handleUpvoteGrievance}
+                onUploadAfterPhoto={handleUploadAfterPhoto}
+                onCitizenConfirm={handleCitizenConfirm}
               />
             </div>
 
@@ -545,6 +676,7 @@ export default function App() {
                 pickMode={pickMode}
                 pickedCoords={pickedCoords}
                 sidebarOpen={sidebarOpen}
+                riskZones={riskZones}
                 onMapPick={(coords) => {
                   setPickedCoords(coords);
                   setPickMode(false);
@@ -552,6 +684,20 @@ export default function App() {
                 }}
               />
             </div>
+          </div>
+        )}
+
+        {activeView === 'predictive' && (
+          <div className="h-full overflow-y-auto overscroll-contain pb-safe">
+            <PredictiveView
+              lang={lang}
+              forecast={riskForecast}
+              onFocusZone={(z) => {
+                setActiveView('map');
+                setFocusTarget({ coords: z.centroid, zoom: 14, key: Date.now() });
+              }}
+              onPreDeploy={handlePreDeploy}
+            />
           </div>
         )}
 

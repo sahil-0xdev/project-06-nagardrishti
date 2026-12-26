@@ -14,7 +14,7 @@ export type GrievanceStatus = 'open' | 'clustered' | 'dispatched' | 'resolved';
 
 export type SeverityLevel = 1 | 2 | 3 | 4 | 5;
 
-export type ActiveView = 'map' | 'routing' | 'analytics' | 'ledger';
+export type ActiveView = 'map' | 'routing' | 'analytics' | 'ledger' | 'predictive';
 
 export interface LatLng {
   lat: number;
@@ -59,6 +59,16 @@ export interface FleetTruck {
   homeDepotId: string;
 }
 
+export interface ProofOfFix {
+  afterPhotoDataUrl: string;
+  verifiedAt: string;
+  aiVerdict: 'verified' | 'suspicious' | 'rejected';
+  aiScore: number; // 0-100 confidence that fix is genuine
+  aiReason: string;
+  citizenVerified?: boolean;
+  citizenVerifiedAt?: string;
+}
+
 export interface Grievance {
   id: string;
   ticketCode: string;
@@ -77,6 +87,10 @@ export interface Grievance {
   reporterChannel: 'web' | 'voice_hi' | 'voice_en' | 'whatsapp_sim' | 'iot_sensor';
   upvotes: number;
   photoDataUrl?: string;
+  afterPhotoDataUrl?: string;
+  proofOfFix?: ProofOfFix;
+  resolvedAt?: string;
+  reopenedCount?: number;
   aiSummary?: string;
   aiConfidence?: number;
   aiSource?: 'local_nlp' | 'gemini_live';
@@ -152,7 +166,10 @@ export interface AuditBlock {
     | 'GRIEVANCE_CREATED'
     | 'HOTSPOT_DETECTED'
     | 'ROUTE_DISPATCHED'
-    | 'STATUS_RESOLVED';
+    | 'STATUS_RESOLVED'
+    | 'PROOF_VERIFIED'
+    | 'TICKET_REOPENED'
+    | 'RISK_PREDICTED';
   cityId: CityId;
   entityId: string;
   summary: string;
@@ -224,4 +241,33 @@ export interface SimulationState {
   running: boolean;
   progress: number; // 0-1 along loop
   speedMultiplier: 1 | 2 | 4;
+}
+
+export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';
+
+export interface PredictiveRiskZone {
+  id: string;
+  wardId: string;
+  wardName: string;
+  centroid: LatLng;
+  radiusMeters: number;
+  riskLevel: RiskLevel;
+  riskScore: number; // 0-100
+  predictedIssue: GrievanceCategory;
+  windowHours: number; // 24-72
+  probability: number; // 0-1
+  drivers: string[];
+  recommendedAction: string;
+  recommendedActionHi: string;
+  expectedComplaints: number;
+}
+
+export interface CityRiskForecast {
+  cityId: CityId;
+  generatedAt: string;
+  rainfallMm24h: number;
+  rainfallMm72h: number;
+  monsoonFactor: number; // 0-1
+  zones: PredictiveRiskZone[];
+  overallRisk: RiskLevel;
 }

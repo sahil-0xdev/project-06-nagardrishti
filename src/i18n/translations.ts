@@ -8,6 +8,7 @@ type TranslationDict = {
   navRouting: string;
   navAnalytics: string;
   navLedger: string;
+  navPredictive: string;
   reportIssue: string;
   settings: string;
   activeGrievances: string;
@@ -77,6 +78,33 @@ type TranslationDict = {
   done: string;
   markResolved: string;
   upvote: string;
+  verifyFix: string;
+  uploadAfterPhoto: string;
+  proofVerdict: string;
+  proofVerified: string;
+  proofSuspicious: string;
+  proofRejected: string;
+  citizenConfirm: string;
+  citizenConfirmed: string;
+  reopenTicket: string;
+  reopened: string;
+  predictiveTitle: string;
+  predictiveSubtitle: string;
+  rainfall24: string;
+  rainfall72: string;
+  overallRisk: string;
+  riskZones: string;
+  predictedWindow: string;
+  probability: string;
+  drivers: string;
+  recommendedAction: string;
+  preDeploy: string;
+  expectedComplaints: string;
+  riskLow: string;
+  riskMedium: string;
+  riskHigh: string;
+  riskCritical: string;
+  noRiskZones: string;
   exportJson: string;
   exportCsv: string;
   resetDemo: string;
@@ -97,6 +125,7 @@ export const translations: Record<Language, TranslationDict> = {
     navRouting: 'Waste Routing',
     navAnalytics: 'Telemetry',
     navLedger: 'Audit Ledger',
+    navPredictive: 'Predictive AI',
     reportIssue: 'Report Issue',
     settings: 'Settings',
     activeGrievances: 'Open Issues',
@@ -169,6 +198,33 @@ export const translations: Record<Language, TranslationDict> = {
     done: 'Done',
     markResolved: 'Mark Resolved',
     upvote: 'Upvote',
+    verifyFix: 'Verify Fix (AI)',
+    uploadAfterPhoto: 'Upload after-repair photo',
+    proofVerdict: 'AI Proof-of-Fix',
+    proofVerified: 'Verified fixed',
+    proofSuspicious: 'Suspicious / temporary fix',
+    proofRejected: 'Fake closure detected',
+    citizenConfirm: 'Citizen confirm fix',
+    citizenConfirmed: 'Citizen confirmed',
+    reopenTicket: 'Reopen ticket',
+    reopened: 'Ticket reopened for inspection',
+    predictiveTitle: 'Predictive Civic Intelligence',
+    predictiveSubtitle: 'Forecasts waterlogging/drainage risk for next 24–72 hours using rainfall, past complaints, drainage condition and hotspot history. Suggests preventive action.',
+    rainfall24: 'Rainfall (24h)',
+    rainfall72: 'Rainfall (72h)',
+    overallRisk: 'Overall risk',
+    riskZones: 'Future-risk zones',
+    predictedWindow: 'Prediction window',
+    probability: 'Probability',
+    drivers: 'Why this risk',
+    recommendedAction: 'AI recommended action',
+    preDeploy: 'Preventive action',
+    expectedComplaints: 'Expected complaints',
+    riskLow: 'Low',
+    riskMedium: 'Medium',
+    riskHigh: 'High',
+    riskCritical: 'Critical',
+    noRiskZones: 'No elevated risk zones for current filters.',
     exportJson: 'Export JSON',
     exportCsv: 'Export CSV',
     resetDemo: 'Reset Demo Data',
@@ -200,6 +256,7 @@ export const translations: Record<Language, TranslationDict> = {
     navRouting: 'कचरा रूटिंग',
     navAnalytics: 'टेलीमेट्री',
     navLedger: 'ऑडिट लेजर',
+    navPredictive: 'भविष्यवाणी AI',
     reportIssue: 'शिकायत दर्ज करें',
     settings: 'सेटिंग्स',
     activeGrievances: 'सक्रिय शिकायतें',
@@ -272,6 +329,33 @@ export const translations: Record<Language, TranslationDict> = {
     done: 'पूर्ण',
     markResolved: 'हल चिह्नित करें',
     upvote: 'समर्थन',
+    verifyFix: 'मरम्मत सत्यापित करें (AI)',
+    uploadAfterPhoto: 'मरम्मत के बाद फोटो अपलोड करें',
+    proofVerdict: 'AI मरम्मत प्रमाण',
+    proofVerified: 'मरम्मत सत्यापित',
+    proofSuspicious: 'संदिग्ध / अस्थायी मरम्मत',
+    proofRejected: 'फर्जी क्लोज़र पकड़ा गया',
+    citizenConfirm: 'नागरिक पुष्टि',
+    citizenConfirmed: 'नागरिक ने पुष्टि की',
+    reopenTicket: 'टिकट फिर खोलें',
+    reopened: 'टिकट जांच के लिए फिर खोला गया',
+    predictiveTitle: 'पूर्वानुमान नागरिक इंटेलिजेंस',
+    predictiveSubtitle: 'बारिश, पिछली शिकायतों, ड्रेनेज स्थिति और हॉटस्पॉट इतिहास से अगले 24–72 घंटों में जलभराव/ड्रेनेज जोखिम का अनुमान। निवारक कार्रवाई सुझाता है।',
+    rainfall24: 'बारिश (24 घंटे)',
+    rainfall72: 'बारिश (72 घंटे)',
+    overallRisk: 'कुल जोखिम',
+    riskZones: 'भविष्य-जोखिम क्षेत्र',
+    predictedWindow: 'पूर्वानुमान विंडो',
+    probability: 'संभावना',
+    drivers: 'जोखिम कारण',
+    recommendedAction: 'AI सुझाई कार्रवाई',
+    preDeploy: 'निवारक कार्रवाई',
+    expectedComplaints: 'अनुमानित शिकायतें',
+    riskLow: 'कम',
+    riskMedium: 'मध्यम',
+    riskHigh: 'उच्च',
+    riskCritical: 'गंभीर',
+    noRiskZones: 'वर्तमान फ़िल्टर के लिए कोई उन्नत जोखिम क्षेत्र नहीं।',
     exportJson: 'JSON डाउनलोड',
     exportCsv: 'CSV डाउनलोड',
     resetDemo: 'डेमो डेटा रीसेट',

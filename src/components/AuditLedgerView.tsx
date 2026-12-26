@@ -19,6 +19,9 @@ const ACTION_BADGE: Record<AuditBlock['action'], string> = {
   HOTSPOT_DETECTED: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-amber-500/30',
   ROUTE_DISPATCHED: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-emerald-500/30',
   STATUS_RESOLVED: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 ring-purple-500/30',
+  PROOF_VERIFIED: 'bg-green-500/15 text-green-700 dark:text-green-300 ring-green-500/30',
+  TICKET_REOPENED: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-rose-500/30',
+  RISK_PREDICTED: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 ring-orange-500/30',
 };
 
 export function AuditLedgerView({

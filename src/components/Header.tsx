@@ -7,6 +7,7 @@ import {
   Route,
   Settings,
   ShieldCheck,
+  Sparkles,
   Sun,
 } from 'lucide-react';
 import { CITY_ORDER, UP_CITIES } from '../data/upCities';
@@ -44,6 +45,7 @@ export function Header({
 
   const navItems: { id: ActiveView; label: string; icon: typeof MapIcon; alert?: boolean }[] = [
     { id: 'map', label: t.navMap, icon: MapIcon },
+    { id: 'predictive', label: t.navPredictive, icon: Sparkles },
     { id: 'routing', label: t.navRouting, icon: Route },
     { id: 'analytics', label: t.navAnalytics, icon: BarChart3 },
     { id: 'ledger', label: t.navLedger, icon: ShieldCheck, alert: !ledgerValid },
@@ -159,7 +161,7 @@ export function Header({
       </header>
 
       {/* Thumb-friendly bottom navigation for phones */}
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden dark:border-slate-800 dark:bg-slate-950/95">
+      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden dark:border-slate-800 dark:bg-slate-950/95">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = activeView === item.id;

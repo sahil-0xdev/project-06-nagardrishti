@@ -14,6 +14,8 @@ import type {
 } from '../types/civic';
 import type { MapLayerVisibility } from './OverviewSidebar';
 
+import type { PredictiveRiskZone } from '../types/civic';
+
 interface MapCanvasProps {
   city: CityDataset;
   darkMode: boolean;
@@ -29,6 +31,7 @@ interface MapCanvasProps {
   pickedCoords: LatLng | null;
   onMapPick: (coords: LatLng) => void;
   sidebarOpen: boolean;
+  riskZones?: PredictiveRiskZone[];
 }
 
 const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -58,6 +61,7 @@ export function MapCanvas({
   pickedCoords,
   onMapPick,
   sidebarOpen,
+  riskZones = [],
 }: MapCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -198,6 +202,39 @@ export function MapCanvas({
       }
     }
 
+    // Predictive risk zones (future 24-72h)
+    if (layers.hotspots && riskZones.length > 0) {
+      const riskColor: Record<string, string> = { low: '#10b981', medium: '#f59e0b', high: '#f97316', critical: '#ef4444' };
+      for (const rz of riskZones) {
+        const col = riskColor[rz.riskLevel] || '#f59e0b';
+        L.circle([rz.centroid.lat, rz.centroid.lng], {
+          radius: rz.radiusMeters,
+          color: col,
+          weight: 2,
+          dashArray: '2 6',
+          fillColor: col,
+          fillOpacity: darkMode ? 0.08 : 0.06,
+        })
+          .bindPopup(
+            `<div style="padding:10px 12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <span style="font-size:10px;font-weight:700;color:${col};text-transform:uppercase;">AI Risk Forecast</span>
+                <span style="font-size:10px;font-weight:700;background:${col}22;color:${col};padding:1px 6px;border-radius:99px;">${rz.riskLevel.toUpperCase()} ${rz.riskScore}/100</span>
+              </div>
+              <div style="font-size:13px;font-weight:700;margin-top:3px;">${escapeHtml(rz.wardName)}</div>
+              <div style="font-size:11px;margin-top:6px;opacity:0.9;line-height:1.5;">
+                Predicted: <b>${escapeHtml(rz.predictedIssue)}</b> · Window: <b>next ${rz.windowHours}h</b><br/>
+                Probability: <b>${Math.round(rz.probability*100)}%</b> · Expected complaints: <b>~${rz.expectedComplaints}</b>
+              </div>
+              <div style="font-size:10px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.2);line-height:1.5;">
+                <b>Action:</b> ${escapeHtml(rz.recommendedAction)}
+              </div>
+            </div>`,
+          )
+          .addTo(group);
+      }
+    }
+
     // IoT Smart Bins
     if (layers.bins) {
       for (const bin of bins) {
@@ -266,7 +303,7 @@ export function MapCanvas({
           .addTo(group);
       }
     }
-  }, [city, grievances, bins, hotspots, layers.hotspots, layers.bins, layers.grievances, darkMode, lang]);
+  }, [city, grievances, bins, hotspots, layers.hotspots, layers.bins, layers.grievances, darkMode, lang, riskZones]);
 
   // Render optimized 2-opt route polylines
   useEffect(() => {
